@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Ra Đề Kiểm Tra Chuẩn CV 7991 - Đề Chính Thức & Dự Phòng</title>
+    <title>Hệ Thống Ra Đề Kiểm Tra & Đề Cương Chuẩn CV 7991</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -111,7 +111,7 @@
                 </div>
                 <div>
                     <h1 class="text-xl font-bold tracking-wide">TRỢ LÝ KHẢO THÍ CHUẨN CÔNG VĂN 7991</h1>
-                    <p class="text-xs text-blue-200">GDPT 2018 • Kết nối tri thức • Toán học Equation chuẩn Word • Kho đề chia sẻ</p>
+                    <p class="text-xs text-blue-200">Ma trận • Đặc tả • Đề gốc & Dự phòng • Đề cương ôn tập • Xuất Word chuẩn Equation</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 bg-blue-950/60 px-3 py-2 rounded-lg border border-blue-700">
@@ -238,7 +238,7 @@
                                 <input type="number" id="scoreP3" value="3.0" step="0.5" class="w-full border rounded px-2 py-1 text-center font-semibold mt-1">
                             </div>
                         </div>
-                        <p class="text-[11px] text-blue-700 mt-2 italic">* Tự động sinh 01 Đề chính thức + 01 Đề dự phòng độc lập dùng chung Ma trận & Đặc tả.</p>
+                        <p class="text-[11px] text-blue-700 mt-2 italic">* Tự động sinh Đề gốc + Đề dự phòng, hỗ trợ tạo ngay Đề cương ôn tập đồng bộ.</p>
                     </div>
 
                     <div>
@@ -259,38 +259,41 @@
 
         <!-- Cột phải: Khu vực hiển thị kết quả & Xuất file -->
         <div class="lg:col-span-8 flex flex-col">
-            <div class="bg-white rounded-t-xl border border-gray-200 px-3 pt-2.5 flex flex-wrap justify-between items-center gap-2">
-                <div class="flex space-x-1 overflow-x-auto">
-                    <button onclick="switchTab('matrix')" id="tab-matrix" class="tab-btn active px-3 py-2 text-xs sm:text-sm rounded-t-lg transition">
+            <div class="bg-white rounded-t-xl border border-gray-200 px-2.5 pt-2.5 flex flex-wrap justify-between items-center gap-2">
+                <div class="flex flex-wrap gap-0.5">
+                    <button onclick="switchTab('matrix')" id="tab-matrix" class="tab-btn active px-2.5 py-2 text-xs rounded-t-lg transition">
                         1. Ma trận
                     </button>
-                    <button onclick="switchTab('spec')" id="tab-spec" class="tab-btn px-3 py-2 text-xs sm:text-sm rounded-t-lg transition">
+                    <button onclick="switchTab('spec')" id="tab-spec" class="tab-btn px-2.5 py-2 text-xs rounded-t-lg transition">
                         2. Đặc tả
                     </button>
-                    <button onclick="switchTab('exam')" id="tab-exam" class="tab-btn px-3 py-2 text-xs sm:text-sm rounded-t-lg transition">
+                    <button onclick="switchTab('exam')" id="tab-exam" class="tab-btn px-2.5 py-2 text-xs rounded-t-lg transition">
                         3. Đề gốc
                     </button>
-                    <button onclick="switchTab('backup')" id="tab-backup" class="tab-btn px-3 py-2 text-xs sm:text-sm rounded-t-lg transition text-amber-800">
-                        4. Đề dự phòng
+                    <button onclick="switchTab('backup')" id="tab-backup" class="tab-btn px-2.5 py-2 text-xs rounded-t-lg transition text-amber-800">
+                        4. Dự phòng
                     </button>
-                    <button onclick="switchTab('shuffle')" id="tab-shuffle" class="tab-btn px-3 py-2 text-xs sm:text-sm rounded-t-lg transition">
-                        5. Trộn mã đề
+                    <button onclick="switchTab('outline')" id="tab-outline" class="tab-btn px-2.5 py-2 text-xs rounded-t-lg transition text-purple-800 font-semibold">
+                        <i class="fa-solid fa-book-bookmark mr-1"></i>5. Đề cương
                     </button>
-                    <button onclick="switchTab('bank')" id="tab-bank" class="tab-btn px-3 py-2 text-xs sm:text-sm rounded-t-lg transition text-emerald-800 font-medium">
-                        <i class="fa-solid fa-database mr-1"></i> 6. Kho đề (<span id="bankCount">0</span>)
+                    <button onclick="switchTab('shuffle')" id="tab-shuffle" class="tab-btn px-2.5 py-2 text-xs rounded-t-lg transition">
+                        6. Trộn đề
+                    </button>
+                    <button onclick="switchTab('bank')" id="tab-bank" class="tab-btn px-2.5 py-2 text-xs rounded-t-lg transition text-emerald-800 font-medium">
+                        <i class="fa-solid fa-database mr-1"></i>7. Kho (<span id="bankCount">0</span>)
                     </button>
                 </div>
 
                 <div class="flex space-x-1.5 pb-2">
                     <button onclick="saveCurrentExamToBank(true)" id="btnSaveBank" disabled
-                        class="bg-amber-600 disabled:bg-gray-300 hover:bg-amber-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg shadow transition flex items-center space-x-1" title="Lưu bộ đề đang chỉnh sửa vào Kho đề">
+                        class="bg-amber-600 disabled:bg-gray-300 hover:bg-amber-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg shadow transition flex items-center space-x-1" title="Lưu toàn bộ Ma trận, Đề thi & Đề cương vào Kho đề">
                         <i class="fa-solid fa-bookmark"></i>
                         <span>Lưu kho</span>
                     </button>
                     <button onclick="exportFullWord()" id="btnExport" disabled
-                        class="bg-emerald-600 disabled:bg-gray-300 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition flex items-center space-x-1.5">
+                        class="bg-emerald-600 disabled:bg-gray-300 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition flex items-center space-x-1.5" title="Tải trọn bộ Ma trận + Đặc tả + Đề gốc + Đề dự phòng">
                         <i class="fa-solid fa-file-word"></i>
-                        <span>Tải Word (.doc)</span>
+                        <span>Tải Hồ sơ (.doc)</span>
                     </button>
                 </div>
             </div>
@@ -327,8 +330,8 @@
                 <!-- Trạng thái trống -->
                 <div id="emptyState" class="flex flex-col items-center justify-center h-[550px] text-gray-500 text-center px-6">
                     <i class="fa-solid fa-layer-group text-6xl text-gray-300 mb-4"></i>
-                    <h3 class="text-lg font-semibold text-gray-700">Sẵn sàng khởi tạo bộ đôi Đề gốc & Đề dự phòng</h3>
-                    <p class="text-sm max-w-md mt-1">Hệ thống tự động thiết lập <b>Ma trận + Bản đặc tả</b> dùng chung, biên soạn <b>01 Đề chính thức</b> + <b>01 Đề dự phòng</b>, tự động chuyển phân số & dấu căn sang công thức Equation chuẩn khi tải Word.</p>
+                    <h3 class="text-lg font-semibold text-gray-700">Sẵn sàng khởi tạo Hồ sơ Khảo thí & Đề cương ôn tập</h3>
+                    <p class="text-sm max-w-md mt-1">Hệ thống tự động thiết lập <b>Ma trận + Bản đặc tả</b>, biên soạn <b>Đề gốc + Đề dự phòng</b> và tạo ngay <b>Đề cương ôn tập</b> cho học sinh chỉ với 1 cú nhấp chuột.</p>
                     <div class="mt-4 flex flex-wrap justify-center gap-2.5">
                         <button onclick="openApiKeyModal(false)" class="text-xs bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 font-semibold px-4 py-2 rounded-lg shadow-sm transition">
                             <i class="fa-solid fa-key text-amber-600 mr-1"></i> Hướng dẫn lấy Gemini API Key miễn phí
@@ -343,18 +346,71 @@
                 <div id="loadingState" class="hidden flex flex-col items-center justify-center h-[550px] text-center">
                     <div class="loader mb-4"></div>
                     <h3 class="text-base font-bold text-blue-900" id="loadingTitle">Đang biên soạn Ma trận, Đề gốc và Đề dự phòng...</h3>
-                    <p class="text-xs text-gray-600 mt-1" id="loadingSub">Quá trình khởi tạo 2 bộ đề độc lập mất khoảng 20 - 35 giây. Hệ thống tự động chuyển đổi máy chủ nếu quá tải.</p>
+                    <p class="text-xs text-gray-600 mt-1" id="loadingSub">Quá trình khởi tạo mất khoảng 20 - 35 giây. Hệ thống tự động chuyển đổi máy chủ nếu quá tải.</p>
                 </div>
 
                 <!-- Khu vực xem trước & Chỉnh sửa trực tiếp -->
                 <div id="previewContainer" class="hidden">
                     <div class="bg-blue-50 border border-blue-200 text-blue-800 text-xs px-3 py-1.5 rounded-lg mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <span><i class="fa-solid fa-circle-info mr-1"></i> Đặt con trỏ vào bài làm và dùng thanh công cụ phía trên để chèn phân số, dấu căn (<b>√x</b>) hoặc dán ảnh (<b>Ctrl+V</b>). Xuất Word chuẩn Equation, không ô vuông.</span>
+                        <span><i class="fa-solid fa-circle-info mr-1"></i> Đặt con trỏ vào văn bản và dùng thanh công cụ phía trên để chèn phân số, dấu căn (<b>√x</b>) hoặc dán ảnh (<b>Ctrl+V</b>). Xuất Word chuẩn Equation, không ô vuông.</span>
                     </div>
                     <div id="content-matrix" class="doc-preview" contenteditable="true"></div>
                     <div id="content-spec" class="doc-preview hidden" contenteditable="true"></div>
                     <div id="content-exam" class="doc-preview hidden" contenteditable="true"></div>
                     <div id="content-backup" class="doc-preview hidden" contenteditable="true"></div>
+
+                    <!-- Tab 5: Đề cương ôn tập cho học sinh -->
+                    <div id="content-outline" class="hidden space-y-4">
+                        <!-- Thanh điều khiển Đề cương -->
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-purple-200 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="generateStudyGuide()" id="btnGenerateOutline" class="bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span id="btnOutlineLabel">Tạo Đề cương ôn tập từ đề này</span>
+                                </button>
+                                <div id="outlineModeWrapper" class="hidden flex items-center gap-2 bg-purple-50 border border-purple-200 px-2.5 py-1.5 rounded-lg">
+                                    <label class="text-xs font-bold text-purple-900">Phiên bản:</label>
+                                    <select id="outlineModeSelect" onchange="toggleOutlineAnswers()" class="bg-white border border-purple-300 rounded px-2 py-0.5 text-xs font-semibold text-purple-900 focus:outline-none">
+                                        <option value="student" selected>Bản phát Học sinh (Ẩn đáp án)</option>
+                                        <option value="teacher">Bản Giáo viên (Kèm đáp án & gợi ý)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button onclick="exportOutlineWord()" id="btnExportOutline" disabled class="bg-emerald-600 disabled:bg-gray-300 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-word"></i>
+                                <span>Tải Đề cương (.doc)</span>
+                            </button>
+                        </div>
+
+                        <!-- Màn hình chờ của Tab Đề cương -->
+                        <div id="outlineEmptyPanel" class="bg-white rounded-xl border border-dashed border-purple-300 p-8 text-center">
+                            <div class="w-14 h-14 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+                            <h4 class="text-base font-bold text-gray-800">Tạo nhanh Đề cương ôn tập đồng bộ với Đề kiểm tra</h4>
+                            <p class="text-xs text-gray-600 max-w-lg mx-auto mt-1.5 leading-relaxed">
+                                Hệ thống sẽ đối chiếu trực tiếp với <b>Ma trận & Bản đặc tả</b> của đề thi hiện tại để biên soạn:
+                                <br><b>1. Hệ thống kiến thức trọng tâm</b> (tóm tắt lý thuyết ngắn gọn theo từng bài học).
+                                <br><b>2. Hệ thống bài tập ôn luyện</b> (đủ 3 dạng thức CV 7991, khác ngữ liệu để không lộ đề thi).
+                            </p>
+                            <button onclick="generateStudyGuide()" class="mt-4 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow transition inline-flex items-center gap-2">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>BẮT ĐẦU TẠO ĐỀ CƯƠNG NGAY</span>
+                            </button>
+                        </div>
+
+                        <!-- Đang tạo đề cương -->
+                        <div id="outlineLoadingPanel" class="hidden bg-white rounded-xl border border-purple-200 p-10 text-center">
+                            <div class="loader mx-auto mb-3"></div>
+                            <h4 class="text-sm font-bold text-purple-900" id="outlineLoadingTitle">Đang hệ thống hóa kiến thức trọng tâm & biên soạn bài tập ôn tập...</h4>
+                            <p class="text-xs text-gray-500 mt-1">Quá trình mất khoảng 15 - 25 giây. Vui lòng đợi trong giây lát...</p>
+                        </div>
+
+                        <!-- Nội dung Đề cương xem trước & sửa trực tiếp -->
+                        <div id="outlinePreviewArea" class="doc-preview hidden" contenteditable="true"></div>
+                    </div>
+
+                    <!-- Tab 6: Trộn mã đề -->
                     <div id="content-shuffle" class="hidden space-y-4">
                         <div class="bg-white p-4 rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center space-x-3">
@@ -377,13 +433,13 @@
                     </div>
                 </div>
 
-                <!-- Tab 6: Kho lưu trữ Ngân hàng đề & Chia sẻ .JSON -->
+                <!-- Tab 7: Kho lưu trữ Ngân hàng đề & Chia sẻ .JSON -->
                 <div id="content-bank" class="hidden space-y-4">
                     <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
                         <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3 mb-4">
                             <div>
-                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i> KHO LƯU TRỮ NGÂN HÀNG ĐỀ KIỂM TRA</h3>
-                                <p class="text-xs text-gray-500 mt-0.5">Lưu trữ toàn bộ Ma trận, Đặc tả, Đề gốc, Đề dự phòng (bao gồm cả công thức & hình ảnh đã chỉnh sửa).</p>
+                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i> KHO LƯU TRỮ NGÂN HÀNG ĐỀ KIỂM TRA & ĐỀ CƯƠNG</h3>
+                                <p class="text-xs text-gray-500 mt-0.5">Lưu trữ toàn bộ Ma trận, Đặc tả, Đề gốc, Đề dự phòng và Đề cương ôn tập (bao gồm cả công thức & hình ảnh đã chỉnh sửa).</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <input type="file" id="jsonBankUploader" accept=".json" class="hidden" onchange="importExamFromJSON(event)">
@@ -406,8 +462,7 @@
 
     <!-- Cửa sổ (Modal) Hướng dẫn lấy Gemini API Key miễn phí -->
     <div id="apiKeyGuideModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-xs" onclick="if(event.target === this) closeApiKeyModal()">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden animate-fadeIn">
-            <!-- Header Modal -->
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden">
             <div class="bg-gradient-to-r from-blue-800 to-indigo-900 text-white px-5 py-4 flex justify-between items-center">
                 <div class="flex items-center gap-2.5">
                     <div class="bg-amber-400 text-blue-950 p-1.5 rounded-lg">
@@ -423,15 +478,12 @@
                 </button>
             </div>
 
-            <!-- Body Modal -->
             <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-sm">
-                <!-- Cảnh báo nếu bấm tạo đề khi chưa nhập key -->
                 <div id="modalMissingKeyAlert" class="hidden bg-red-50 border border-red-200 text-red-800 px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2 font-medium">
                     <i class="fa-solid fa-triangle-exclamation text-red-600 text-base"></i>
                     <span>Bạn chưa nhập <b>Gemini API Key</b>. Hãy làm theo 4 bước đơn giản dưới đây để lấy mã miễn phí và dán vào ô bên dưới nhé!</span>
                 </div>
 
-                <!-- 4 Bước thực hiện -->
                 <div class="space-y-3">
                     <div class="flex items-start gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <span class="bg-blue-700 text-white font-bold text-xs w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5">1</span>
@@ -471,7 +523,6 @@
                     </div>
                 </div>
 
-                <!-- Ô nhập & Lưu nhanh ngay trong Modal -->
                 <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200">
                     <label class="block text-xs font-bold text-blue-900 mb-1.5">Dán mã API Key của bạn vào đây để lưu ngay:</label>
                     <div class="flex gap-2">
@@ -483,11 +534,10 @@
                     </div>
                 </div>
 
-                <!-- Lưu ý bảo mật & Gói miễn phí -->
                 <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-1">
                     <p class="font-bold"><i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i> Lưu ý dành cho giáo viên:</p>
                     <ul class="list-disc pl-5 space-y-0.5 text-[11.5px]">
-                        <li><b>Miễn phí 100%:</b> Google cấp hạn mức miễn phí mỗi ngày đủ để soạn hàng chục bộ Ma trận + Đề thi mà không cần thẻ thanh toán.</li>
+                        <li><b>Miễn phí 100%:</b> Google cấp hạn mức miễn phí mỗi ngày đủ để soạn hàng chục bộ Ma trận + Đề thi + Đề cương mà không cần thẻ thanh toán.</li>
                         <li><b>Bảo mật tuyệt đối:</b> Mã Key chỉ lưu cục bộ trên trình duyệt máy tính của thầy/cô, không gửi lên bất kỳ máy chủ nào khác.</li>
                     </ul>
                 </div>
@@ -653,7 +703,7 @@
         }
 
         function setupEditorPasteAndFocus() {
-            const editors = ['content-matrix', 'content-spec', 'content-exam', 'content-backup', 'shuffledOutput'];
+            const editors = ['content-matrix', 'content-spec', 'content-exam', 'content-backup', 'outlinePreviewArea', 'shuffledOutput'];
             editors.forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -687,7 +737,7 @@
                 activeTab.focus();
                 document.execCommand('insertHTML', false, html);
             } else {
-                alert("Vui lòng nhấp chuột vào vị trí cần chèn trong đề thi trước!");
+                alert("Vui lòng nhấp chuột vào vị trí cần chèn trong đề thi hoặc đề cương trước!");
             }
         }
 
@@ -819,7 +869,7 @@
         }
 
         function switchTab(tabName) {
-            ['matrix', 'spec', 'exam', 'backup', 'shuffle', 'bank'].forEach(t => {
+            ['matrix', 'spec', 'exam', 'backup', 'outline', 'shuffle', 'bank'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.remove('active');
                 document.getElementById(`content-${t}`).classList.add('hidden');
             });
@@ -868,7 +918,7 @@
             }
         }
 
-        async function callGeminiWithFallback(apiKey, primaryModel, systemPrompt, userPrompt) {
+        async function callGeminiWithFallback(apiKey, primaryModel, systemPrompt, userPrompt, statusElementId = 'loadingTitle') {
             let fallbackChain = [primaryModel, 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-pro']
                 .filter((v, i, a) => a.indexOf(v) === i);
             let lastError = null;
@@ -876,8 +926,8 @@
 
             for (let i = 0; i < fallbackChain.length; i++) {
                 const modelToTry = fallbackChain[i];
-                if (i > 0) {
-                    document.getElementById('loadingTitle').innerText = `Đang tự động chuyển sang model ${modelToTry}...`;
+                if (i > 0 && document.getElementById(statusElementId)) {
+                    document.getElementById(statusElementId).innerText = `Đang tự động chuyển sang model ${modelToTry}...`;
                 }
 
                 try {
@@ -1075,12 +1125,13 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
 }`;
 
             try {
-                const rawText = await callGeminiWithFallback(apiKey, selectedModel, systemPrompt, userPrompt);
+                const rawText = await callGeminiWithFallback(apiKey, selectedModel, systemPrompt, userPrompt, 'loadingTitle');
                 currentExamData = JSON.parse(rawText);
-                currentExamData.meta = { schoolName, schoolYear, subject, grade, examType, duration, p1, p2, p3 };
+                currentExamData.meta = { schoolName, schoolYear, subject, grade, examType, duration, p1, p2, p3, topics };
                 currentExamId = 'exam_' + Date.now();
 
                 renderAllTabs();
+                resetOutlineUI();
                 generateShuffledVersions();
                 saveCurrentExamToBank(false);
 
@@ -1100,6 +1151,272 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                 document.getElementById('btnGenerate').disabled = false;
             }
         }
+
+        // ==================== TÍNH NĂNG TẠO ĐỀ CƯƠNG ÔN TẬP ====================
+        function resetOutlineUI() {
+            document.getElementById('outlineEmptyPanel').classList.remove('hidden');
+            document.getElementById('outlineLoadingPanel').classList.add('hidden');
+            document.getElementById('outlinePreviewArea').classList.add('hidden');
+            document.getElementById('outlinePreviewArea').innerHTML = '';
+            document.getElementById('outlineModeWrapper').classList.add('hidden');
+            document.getElementById('btnExportOutline').disabled = true;
+            document.getElementById('btnOutlineLabel').innerText = "Tạo Đề cương ôn tập từ đề này";
+        }
+
+        async function generateStudyGuide() {
+            if (!currentExamData) {
+                alert("Vui lòng tạo đề thi hoặc mở một bộ đề từ Kho đề trước!");
+                return;
+            }
+            const apiKey = document.getElementById('apiKey').value.trim();
+            if (!apiKey) {
+                openApiKeyModal(true);
+                return;
+            }
+
+            const selectedModel = document.getElementById('modelSelect').value;
+            const { meta, ma_tran, ban_dac_ta } = currentExamData;
+            const topicsSummary = meta.topics || ma_tran.map(m => `- ${m.chu_de}: ${m.noi_dung}`).join('\n');
+
+            document.getElementById('outlineEmptyPanel').classList.add('hidden');
+            document.getElementById('outlinePreviewArea').classList.add('hidden');
+            document.getElementById('outlineLoadingTitle').innerText = "Đang hệ thống hóa kiến thức trọng tâm & biên soạn bài tập ôn tập...";
+            document.getElementById('outlineLoadingPanel').classList.remove('hidden');
+            document.getElementById('btnGenerateOutline').disabled = true;
+
+            const systemPrompt = `Bạn là Giáo viên giỏi cấp THCS/THPT tại Việt Nam, chuyên biên soạn Đề cương ôn tập cho học sinh bám sát Chương trình GDPT 2018, SGK "Kết nối tri thức với cuộc sống" và định hướng kiểm tra theo Công văn 7991/BGDĐT-GDTrH.
+
+NHIỆM VỤ:
+Dựa trên Ma trận và Bản đặc tả của đề kiểm tra, hãy biên soạn một bản **ĐỀ CƯƠNG ÔN TẬP** khoa học, súc tích, dễ học cho học sinh gồm 2 phần:
+1. **PHẦN A. HỆ THỐNG KIẾN THỨC TRỌNG TÂM (LÝ THUYẾT CỐT LÕI)**:
+   - Tóm tắt ngắn gọn, mạch lạc các khái niệm, công thức, định lí, quy tắc hoặc kĩ năng trọng tâm theo từng bài học trong giới hạn ôn tập.
+2. **PHẦN B. HỆ THỐNG CÂU HỎI & BÀI TẬP ÔN TẬP (THEO CẤU TRÚC ĐỀ THI CV 7991)**:
+   - Biên soạn bộ câu hỏi luyện tập đồng bộ dạng thức với đề kiểm tra (gồm 3 dạng: Trắc nghiệm nhiều lựa chọn, Trắc nghiệm Đúng/Sai, Tự luận).
+   - **QUAN TRỌNG**: Câu hỏi ôn tập phải bám sát dạng bài và mức độ nhận thức của ma trận nhưng **KHÔNG ĐƯỢC TRÙNG LẶP NGUYÊN VĂN** với câu hỏi trong đề thi chính thức để đảm bảo tính khách quan khi kiểm tra.
+   - Cung cấp đầy đủ đáp án và hướng dẫn giải ngắn gọn cho từng câu để giáo viên có thể xuất bản dành cho giáo viên hoặc ẩn đi khi in phát cho học sinh.
+
+QUY TẮC ĐỊNH DẠNG TOÁN HỌC CHUẨN WORD:
+- TUYỆT ĐỐI KHÔNG dùng ký hiệu LaTeX có dấu $ (không viết $x^2$, không viết $\\frac{1}{2}$).
+- Dùng thẻ <sup> (ví dụ: x<sup>2</sup>), <sub> (ví dụ: H<sub>2</sub>O), dấu căn √(3 - x) hoặc √2, và các ký hiệu chuẩn: ≤, ≥, ≠, ≈, ±, ×, ÷, ∆, ∠, ⊥, ∥, ∈, π, °.
+- Trả về DUY NHẤT một đối tượng JSON hợp lệ.`;
+
+            const userPrompt = `Hãy biên soạn ĐỀ CƯƠNG ÔN TẬP cho học sinh dựa trên thông tin hồ sơ kiểm tra sau:
+- Trường: ${meta.schoolName} | Năm học: ${meta.schoolYear}
+- Môn: ${meta.subject} - Lớp: ${meta.grade} (Bộ sách: Kết nối tri thức với cuộc sống)
+- Kỳ kiểm tra: ${meta.examType} (Thời gian làm bài: ${meta.duration} phút)
+- Giới hạn chương trình ôn tập:
+${topicsSummary}
+- Ma trận & Đặc tả cần bám sát:
+${JSON.stringify(ban_dac_ta)}
+- Quy mô bài tập ôn tập đề xuất:
+  + Dạng 1 (Trắc nghiệm nhiều lựa chọn): ${Math.max(8, Math.round(meta.p1 / 0.25))} câu phủ đều các bài học.
+  + Dạng 2 (Trắc nghiệm Đúng/Sai): ${Math.max(2, Math.round(meta.p2 / 1.0))} câu (mỗi câu có 1 tình huống/ngữ liệu và 4 ý a, b, c, d).
+  + Dạng 3 (Tự luận): ${Math.max(3, Math.round(meta.p3))} bài tập trọng tâm phân hóa từ Thông hiểu đến Vận dụng.
+
+Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`json):
+{
+  "kien_thuc_trong_tam": [
+    {
+      "chu_de": "Tên Chủ đề / Chương",
+      "noi_dung_tom_tat": "- Ý trọng tâm 1...\\n- Ý trọng tâm 2...\\n- Công thức / Lưu ý cần nhớ..."
+    }
+  ],
+  "bai_tap_on_tap": {
+    "dang_1": [
+      {
+        "cau": 1,
+        "noi_dung": "Nội dung câu hỏi ôn tập trắc nghiệm?",
+        "phuong_an": ["Phương án A", "Phương án B", "Phương án C", "Phương án D"],
+        "dap_an_index": 0
+      }
+    ],
+    "dang_2": [
+      {
+        "cau": 1,
+        "ngu_lieu": "Tình huống / Ngữ liệu ôn tập...",
+        "cac_y": [
+          { "ky_hieu": "a", "noi_dung": "Phát biểu a", "dap_an": "Đúng" },
+          { "ky_hieu": "b", "noi_dung": "Phát biểu b", "dap_an": "Sai" },
+          { "ky_hieu": "c", "noi_dung": "Phát biểu c", "dap_an": "Đúng" },
+          { "ky_hieu": "d", "noi_dung": "Phát biểu d", "dap_an": "Sai" }
+        ]
+      }
+    ],
+    "dang_3": [
+      {
+        "cau": 1,
+        "noi_dung": "Đề bài tự luận ôn tập...",
+        "huong_dan_giai": "a) Bước 1 / Ý 1...\\nb) Bước 2 / Ý 2..."
+      }
+    ]
+  }
+}`;
+
+            try {
+                const rawText = await callGeminiWithFallback(apiKey, selectedModel, systemPrompt, userPrompt, 'outlineLoadingTitle');
+                const outlineObj = JSON.parse(rawText);
+                currentExamData.de_cuong = outlineObj;
+
+                const mode = document.getElementById('outlineModeSelect').value;
+                document.getElementById('outlinePreviewArea').innerHTML = buildOutlineHTML(outlineObj, mode === 'teacher');
+
+                document.getElementById('outlineLoadingPanel').classList.add('hidden');
+                document.getElementById('outlinePreviewArea').classList.remove('hidden');
+                document.getElementById('outlineModeWrapper').classList.remove('hidden');
+                document.getElementById('btnExportOutline').disabled = false;
+                document.getElementById('btnOutlineLabel').innerText = "Tạo lại Đề cương mới";
+
+                saveCurrentExamToBank(false);
+            } catch (err) {
+                console.error(err);
+                alert("Lỗi khi tạo đề cương: " + err.message);
+                document.getElementById('outlineLoadingPanel').classList.add('hidden');
+                document.getElementById('outlineEmptyPanel').classList.remove('hidden');
+            } finally {
+                document.getElementById('btnGenerateOutline').disabled = false;
+            }
+        }
+
+        function toggleOutlineAnswers() {
+            if (!currentExamData || !currentExamData.de_cuong) return;
+            const mode = document.getElementById('outlineModeSelect').value;
+            document.getElementById('outlinePreviewArea').innerHTML = buildOutlineHTML(currentExamData.de_cuong, mode === 'teacher');
+        }
+
+        function buildOutlineHTML(outlineObj, showAnswers = false) {
+            const { meta } = currentExamData;
+            const letters = ['A', 'B', 'C', 'D'];
+            const versionSubtitle = showAnswers
+                ? `<p style="margin:2px 0 0 0; font-weight:bold; color:#1e40af;">(BẢN DÀNH CHO GIÁO VIÊN - KÈM ĐÁP ÁN & HƯỚNG DẪN GIẢI)</p>`
+                : `<p style="margin:2px 0 0 0; font-style:italic; font-weight:normal;">(Bản phát học sinh - Bám sát Chương trình GDPT 2018 & SGK Kết nối tri thức)</p>`;
+
+            let theoryHTML = (outlineObj.kien_thuc_trong_tam || []).map((item, idx) => `
+                <div style="margin-bottom:10px;">
+                    <p style="margin:0 0 4px 0; font-weight:bold; color:#000;">${idx + 1}. ${item.chu_de}</p>
+                    <div style="padding-left:14px; line-height:1.45;">${formatMathAndLines(item.noi_dung_tom_tat)}</div>
+                </div>
+            `).join('');
+
+            const d1 = outlineObj.bai_tap_on_tap?.dang_1 || [];
+            let d1HTML = d1.map((q, idx) => `
+                <div style="margin-bottom:8px;">
+                    <p style="margin:0;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; padding-left:15px; margin-top:3px;">
+                        ${(q.phuong_an || []).map((opt, i) => `<div><b>${letters[i]}.</b> ${formatMathAndLines(opt.replace(/^[A-D]\.\s*/, ''))}</div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            const d2 = outlineObj.bai_tap_on_tap?.dang_2 || [];
+            let d2HTML = d2.map((q, idx) => `
+                <div style="margin-bottom:10px;">
+                    <p style="margin:0;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.ngu_lieu)}</p>
+                    <div style="padding-left:15px; margin-top:4px;">
+                        ${(q.cac_y || []).map(item => `<p style="margin:2px 0;"><b>${item.ky_hieu})</b> ${formatMathAndLines(item.noi_dung)}</p>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            const d3 = outlineObj.bai_tap_on_tap?.dang_3 || [];
+            let d3HTML = d3.map((q, idx) => `
+                <div style="margin-bottom:8px;">
+                    <p style="margin:0;"><b>Bài ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
+                </div>
+            `).join('');
+
+            let answerSectionHTML = '';
+            if (showAnswers) {
+                let ansD1Cells = d1.map((_, idx) => `<th>Câu ${idx + 1}</th>`).join('');
+                let ansD1Vals = d1.map(q => `<td style="text-align:center; font-weight:bold;">${letters[q.dap_an_index] || 'A'}</td>`).join('');
+
+                let ansD2Rows = d2.map((q, idx) => `
+                    <tr>
+                        <td style="text-align:center; font-weight:bold;">Câu ${idx + 1}</td>
+                        ${(q.cac_y || []).map(y => `<td style="text-align:center;"><b>${y.ky_hieu})</b> ${y.dap_an}</td>`).join('')}
+                    </tr>
+                `).join('');
+
+                let ansD3Rows = d3.map((q, idx) => `
+                    <tr>
+                        <td style="text-align:center; font-weight:bold;">Bài ${idx + 1}</td>
+                        <td style="line-height:1.45; text-align:left;">${formatMathAndLines(q.huong_dan_giai)}</td>
+                    </tr>
+                `).join('');
+
+                answerSectionHTML = `
+                    <hr style="border-top: 2px dashed #666; margin: 22px 0;">
+                    <div style="text-align:center; font-weight:bold; margin-bottom:10px;">
+                        <p style="font-size:13.5pt; margin:0;">ĐÁP ÁN & HƯỚNG DẪN ÔN TẬP</p>
+                    </div>
+                    <p style="font-weight:bold; margin:6px 0;">I. Đáp án Dạng 1 (Trắc nghiệm nhiều lựa chọn):</p>
+                    <table>
+                        <tr>${ansD1Cells}</tr>
+                        <tr>${ansD1Vals}</tr>
+                    </table>
+                    <p style="font-weight:bold; margin:6px 0;">II. Đáp án Dạng 2 (Trắc nghiệm Đúng/Sai):</p>
+                    <table>
+                        <thead><tr><th>Câu</th><th>Ý a)</th><th>Ý b)</th><th>Ý c)</th><th>Ý d)</th></tr></thead>
+                        <tbody>${ansD2Rows}</tbody>
+                    </table>
+                    <p style="font-weight:bold; margin:6px 0;">III. Hướng dẫn giải Dạng 3 (Tự luận):</p>
+                    <table>
+                        <thead><tr><th style="width:14%;">Bài</th><th>Nội dung gợi ý / Hướng dẫn giải</th></tr></thead>
+                        <tbody>${ansD3Rows}</tbody>
+                    </table>
+                `;
+            }
+
+            return `
+                <table style="border:none; margin-bottom:10px;">
+                    <tr style="border:none;">
+                        <td style="border:none; text-align:center; width:45%; vertical-align:top;">
+                            <b>${meta.schoolName.toUpperCase()}</b><br>
+                            <span>TỔ CHUYÊN MÔN</span><br>
+                            <span>-------------------</span>
+                        </td>
+                        <td style="border:none; text-align:center; width:55%; vertical-align:top;">
+                            <b>ĐỀ CƯƠNG ÔN TẬP ${meta.examType}</b><br>
+                            <b>NĂM HỌC ${meta.schoolYear}</b><br>
+                            <b>Môn: ${meta.subject} - Lớp ${meta.grade}</b><br>
+                            ${versionSubtitle}
+                        </td>
+                    </tr>
+                </table>
+                <div style="border:1px solid #000; padding:6px 10px; margin-bottom:12px;">
+                    <b>Họ và tên học sinh:</b> ....................................................................... <b>Lớp:</b> ...................
+                </div>
+
+                <p style="font-weight:bold; font-size:13.5pt; margin:10px 0 8px 0; text-transform:uppercase;">A. HỆ THỐNG KIẾN THỨC TRỌNG TÂM</p>
+                ${theoryHTML}
+
+                <p style="font-weight:bold; font-size:13.5pt; margin:14px 0 8px 0; text-transform:uppercase;">B. HỆ THỐNG CÂU HỎI VÀ BÀI TẬP ÔN TẬP</p>
+                
+                <p style="font-weight:bold; margin:8px 0;">I. Trắc nghiệm nhiều phương án lựa chọn <i>(Khoanh tròn vào chữ cái đứng trước phương án đúng nhất)</i></p>
+                ${d1HTML}
+
+                <p style="font-weight:bold; margin:12px 0 8px 0;">II. Trắc nghiệm Đúng - Sai <i>(Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh chọn đúng hoặc sai)</i></p>
+                ${d2HTML}
+
+                <p style="font-weight:bold; margin:12px 0 8px 0;">III. Bài tập tự luận trọng tâm</p>
+                ${d3HTML}
+
+                <p style="text-align:center; font-weight:bold; margin-top:15px;">--- CHÚC CÁC EM ÔN TẬP TỐT VÀ ĐẠT KẾT QUẢ CAO! ---</p>
+                ${answerSectionHTML}
+            `;
+        }
+
+        function exportOutlineWord() {
+            if (!currentExamData) return;
+            const htmlContent = document.getElementById('outlinePreviewArea').innerHTML;
+            if (!htmlContent.trim()) {
+                alert("Vui lòng nhấn 'Tạo Đề cương ôn tập từ đề này' trước khi tải file Word!");
+                return;
+            }
+            const mode = document.getElementById('outlineModeSelect').value === 'teacher' ? 'BanGV' : 'BanHS';
+            const fileName = `DeCuongOnTap_${mode}_${currentExamData.meta.subject}_Lop${currentExamData.meta.grade}.doc`;
+            downloadAsWord(htmlContent, fileName);
+        }
+        // =========================================================================
 
         function renderAllTabs() {
             const { meta, ma_tran, ban_dac_ta, de_chinh_thuc, de_du_phong } = currentExamData;
@@ -1349,7 +1666,8 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                     matrix: document.getElementById('content-matrix').innerHTML,
                     spec: document.getElementById('content-spec').innerHTML,
                     exam: document.getElementById('content-exam').innerHTML,
-                    backup: document.getElementById('content-backup').innerHTML
+                    backup: document.getElementById('content-backup').innerHTML,
+                    outline: document.getElementById('outlinePreviewArea').innerHTML
                 }
             };
 
@@ -1363,7 +1681,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             try {
                 saveExamBank(bank);
                 renderExamBankList();
-                if (showAlert) alert("Đã lưu thành công bộ đề (bao gồm mọi chỉnh sửa công thức & ảnh) vào Kho đề!");
+                if (showAlert) alert("Đã lưu thành công bộ đề & đề cương vào Kho đề!");
             } catch (e) {
                 alert("Bộ nhớ trình duyệt đã đầy (do chứa nhiều ảnh dung lượng lớn). Hãy xuất bớt đề ra file .json để lưu trữ lâu dài!");
             }
@@ -1379,10 +1697,15 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                 return;
             }
 
-            container.innerHTML = bank.map(item => `
+            container.innerHTML = bank.map(item => {
+                const hasOutline = Boolean(item.data?.de_cuong || item.editedHTML?.outline);
+                return `
                 <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 flex flex-wrap justify-between items-center gap-3 hover:border-blue-300 transition">
                     <div>
-                        <h4 class="font-bold text-sm text-blue-900">${item.title}</h4>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-bold text-sm text-blue-900">${item.title}</h4>
+                            ${hasOutline ? '<span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Có Đề cương</span>' : ''}
+                        </div>
                         <p class="text-xs text-gray-500 mt-0.5">
                             <i class="fa-regular fa-clock mr-1"></i> Lưu lúc: ${item.savedAt} • ${item.data.meta.schoolName} (${item.data.meta.duration} phút)
                         </p>
@@ -1399,7 +1722,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         function loadExamFromBank(id) {
@@ -1417,6 +1740,18 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                 document.getElementById('content-backup').innerHTML = found.editedHTML.backup;
             } else {
                 renderAllTabs();
+            }
+
+            if (found.editedHTML?.outline || found.data?.de_cuong) {
+                document.getElementById('outlineEmptyPanel').classList.add('hidden');
+                document.getElementById('outlineLoadingPanel').classList.add('hidden');
+                document.getElementById('outlinePreviewArea').classList.remove('hidden');
+                document.getElementById('outlineModeWrapper').classList.remove('hidden');
+                document.getElementById('btnExportOutline').disabled = false;
+                document.getElementById('btnOutlineLabel').innerText = "Tạo lại Đề cương mới";
+                document.getElementById('outlinePreviewArea').innerHTML = found.editedHTML?.outline || buildOutlineHTML(found.data.de_cuong, false);
+            } else {
+                resetOutlineUI();
             }
 
             generateShuffledVersions();

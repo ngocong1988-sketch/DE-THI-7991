@@ -3,149 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Ra Đề Kiểm Tra & Đề Cương Chuẩn CV 7991 - THCS Kiên Lương</title>
+    <title>Trình Tạo Đề Kiểm Tra CV 7991 - THCS Kiên Lương</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f1f5f9;
+        }
+        .tab-btn {
+            color: #475569;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-btn:hover {
+            background-color: #f1f5f9;
+            color: #1e3a8a;
+        }
+        .tab-btn.active {
+            color: #1d4ed8;
+            background-color: #eff6ff;
+            border-bottom: 2px solid #1d4ed8;
+        }
+        .math-btn {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .math-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+        }
+        .loader {
+            width: 44px;
+            height: 44px;
+            border: 4px solid #dbeafe;
+            border-top: 4px solid #1d4ed8;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Khung xem trước A4 chuẩn đồng nhất 1:1 với Microsoft Word (lề trái/phải 1.5cm -> rộng vùng chữ đúng 18.0cm) */
         .doc-preview {
+            width: 21cm;
+            max-width: 100%;
+            min-height: 29.7cm;
+            margin: 0 auto;
+            background-color: #ffffff;
+            color: #000000;
+            padding: 1.5cm 1.5cm 1.8cm 1.5cm;
+            box-sizing: border-box;
+            box-shadow: 0 3px 14px rgba(15, 23, 42, 0.14);
+            border: 1px solid #e2e8f0;
             font-family: "Times New Roman", Times, serif;
-            font-size: 13pt;
-            line-height: 1.4;
-            color: #000;
-            background: #fff;
-            padding: 18mm 15mm 18mm 20mm;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            font-size: 12.5pt;
+            line-height: 1.3;
+            outline: none;
+            overflow-wrap: break-word;
         }
         .doc-preview:focus {
-            outline: 2px solid #93c5fd;
+            box-shadow: 0 0 0 2px #93c5fd, 0 3px 14px rgba(15, 23, 42, 0.14);
+        }
+        .doc-preview.wide-preview {
+            width: 100%;
+            max-width: 100%;
+            min-height: auto;
+            padding: 1.2cm 1cm 1.4cm 1cm;
+            font-size: 10.5pt;
+            overflow-x: auto;
+        }
+        .doc-preview p {
+            margin: 0;
+            font-family: "Times New Roman", Times, serif;
         }
         .doc-preview table {
+            border-collapse: collapse;
+        }
+        .doc-preview table.data-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
-            margin-bottom: 12px;
-            font-size: 11.5pt;
+            margin: 6pt 0;
+            font-size: 11pt;
         }
-        .doc-preview th, .doc-preview td {
-            border: 1px solid #000;
-            padding: 5px 6px;
+        .doc-preview table.data-table th,
+        .doc-preview table.data-table td {
+            border: 0.75pt solid #000000;
+            padding: 3pt 5pt;
             vertical-align: middle;
         }
-        .doc-preview th {
+        .doc-preview table.data-table th {
             background-color: #f2f2f2;
             font-weight: bold;
             text-align: center;
         }
-        /* Bảng layout không viền cho header đúng form trường */
-        .doc-preview table.no-border,
-        .doc-preview table.no-border tr,
-        .doc-preview table.no-border td {
-            border: none !important;
-            padding: 0 !important;
-            background: transparent !important;
-            margin: 0 !important;
+        .doc-preview table.layout-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+            table-layout: fixed;
         }
-        /* Hộp đóng khung Mã đề */
-        .doc-preview table.code-box {
-            width: auto !important;
-            border-collapse: collapse !important;
-            margin: 0 !important;
+        .doc-preview table.opts-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+            table-layout: fixed;
+            margin: 1pt 0 4pt 0;
+        }
+        .doc-preview table.opts-table td {
+            border: none;
+            vertical-align: top;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12.5pt;
+            line-height: 1.3;
+        }
+
+        /* Phân số & căn thức chuẩn trên nền web (sẽ chuyển sang OMML khi xuất Word) */
+        .math-frac {
             display: inline-table;
+            vertical-align: middle;
+            border-collapse: collapse;
+            margin: 0 2px;
+            font-size: 0.92em;
+            line-height: 1.1;
         }
-        .doc-preview table.code-box td {
-            border: 1px solid #000 !important;
-            padding: 3px 12px !important;
-            font-weight: bold !important;
-            text-align: center !important;
-            white-space: nowrap !important;
-            background: #fff !important;
+        .math-frac tr:first-child td {
+            border-bottom: 1px solid #000000;
+            padding: 0 3px 1px 3px;
+            text-align: center;
         }
-        /* Phân số hiển thị trên web (tự chuyển thành Equation khi xuất Word) */
-        table.math-frac {
-            display: inline-table !important;
-            width: auto !important;
-            border-collapse: collapse !important;
-            vertical-align: middle !important;
-            margin: 0 3px !important;
-            font-size: 11.5pt !important;
+        .math-frac tr:last-child td {
+            padding: 1px 3px 0 3px;
+            text-align: center;
         }
-        table.math-frac td {
-            border: none !important;
-            padding: 0 4px !important;
-            text-align: center !important;
-            line-height: 1.15 !important;
-        }
-        table.math-frac tr:first-child td {
-            border-bottom: 1px solid #000 !important;
-        }
-        /* Dấu căn hiển thị nội dòng trên web (tự chuyển thành Equation chuẩn khi xuất Word) */
         .math-sqrt {
-            display: inline;
-            white-space: nowrap;
+            display: inline-flex;
+            align-items: stretch;
+            vertical-align: middle;
+            font-style: normal;
         }
         .math-sqrt-body {
-            border-top: 1.2px solid #000;
-            padding: 0 2px;
-            display: inline-block;
-            line-height: 1.05;
+            border-top: 1px solid #000000;
+            padding: 0 3px;
+            margin-left: 1px;
+            line-height: 1.15;
         }
-        .tab-btn.active {
-            border-bottom: 3px solid #2563eb;
-            color: #1d4ed8;
-            font-weight: 600;
-            background-color: #eff6ff;
+        .backdrop-blur-xs {
+            backdrop-filter: blur(2px);
         }
-        .math-btn {
-            background: #fff;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            padding: 2px 7px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #1e293b;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .math-btn:hover {
-            background: #eff6ff;
-            border-color: #3b82f6;
-            color: #1d4ed8;
-        }
-        .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #2563eb;
-            border-radius: 50%;
-            width: 36px;
-            height: 36px;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
-<body class="text-gray-800">
+<body class="min-h-screen text-gray-800">
 
     <!-- Header -->
-    <header class="bg-gradient-to-r from-blue-800 to-indigo-900 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center space-x-3">
-                <div class="bg-white text-blue-800 p-2 rounded-lg font-bold text-xl shadow">
+    <header class="bg-blue-900 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-blue-950 w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-sm shrink-0">
                     <i class="fa-solid fa-file-signature"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-wide">TRỢ LÝ KHẢO THÍ CHUẨN CÔNG VĂN 7991</h1>
-                    <p class="text-xs text-blue-200">Form chuẩn Trường THCS Kiên Lương • Ma trận • Đặc tả • Đề cương • Xuất Word chuẩn Equation</p>
+                    <h1 class="text-base md:text-lg font-extrabold tracking-tight leading-tight">TRÌNH TẠO ĐỀ KIỂM TRA CV 7991</h1>
+                    <p class="text-[11px] text-blue-200 leading-tight">Chuẩn form Trường THCS Kiên Lương • Ma trận • Đặc tả • Đề gốc • Dự phòng • Đề cương</p>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 bg-blue-950/60 px-3 py-2 rounded-lg border border-blue-700">
+
+            <div class="flex flex-wrap items-center gap-2 bg-blue-950/60 px-3 py-1.5 rounded-lg border border-blue-700">
                 <select id="modelSelect" class="bg-blue-900 text-xs text-white border border-blue-600 rounded px-2 py-1 focus:outline-none max-w-[180px]">
                     <option value="gemini-3.8-flash" selected>Gemini 3.8 Flash (Mới nhất)</option>
                     <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
                     <option value="gemini-3.5-pro">Gemini 3.5 Pro (Chuyên sâu)</option>
                 </select>
                 <i class="fa-solid fa-key text-yellow-400 text-sm"></i>
-                <input type="password" id="apiKey" placeholder="Nhập Gemini API Key..." 
+                <input type="password" id="apiKey" placeholder="Nhập Gemini API Key..."
                     class="bg-transparent text-sm text-white placeholder-blue-300 focus:outline-none w-40">
                 <button type="button" onclick="saveApiKey()" class="text-xs bg-blue-600 hover:bg-blue-500 px-2.5 py-1 rounded font-medium transition">Lưu</button>
                 <button type="button" onclick="openApiKeyModal(false)" class="text-xs bg-amber-400 hover:bg-amber-300 text-blue-950 px-2.5 py-1 rounded font-bold transition flex items-center gap-1 shadow-sm" title="Xem hướng dẫn lấy Gemini API Key miễn phí từ Google">
@@ -158,12 +196,12 @@
 
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         <!-- Cột trái: Bảng cấu hình ra đề -->
         <div class="lg:col-span-4 space-y-4">
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
                 <h2 class="text-base font-bold text-blue-900 border-b pb-2 mb-4 flex items-center">
-                    <i class="fa-solid fa-sliders mr-2"></i> THÔNG SỐ & FORM ĐỀ TRƯỜNG
+                    <i class="fa-solid fa-sliders mr-2"></i> THÔNG SỐ &amp; FORM ĐỀ TRƯỜNG
                 </h2>
 
                 <div class="space-y-3 text-sm">
@@ -261,7 +299,7 @@
                             </label>
                             <span class="text-[11px] text-gray-500">(Có thể chỉnh sửa trực tiếp)</span>
                         </div>
-                        <textarea id="topics" rows="4" 
+                        <textarea id="topics" rows="4"
                             class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-xs leading-relaxed"></textarea>
                     </div>
 
@@ -282,20 +320,20 @@
                                 <input type="number" id="scoreP3" value="3.0" step="0.5" min="0" class="w-full border rounded px-2 py-1 text-center font-semibold mt-1 text-xs">
                             </div>
                         </div>
-                        <p class="text-[11px] text-blue-700 mt-2 italic">* Xuất đúng form đề trường kèm Footer đánh số trang tự động khi tải Word.</p>
+                        <p class="text-[11px] text-blue-700 mt-2 italic">* Đáp án A/B/C/D xuất dạng bảng 2 cột cố định (chuẩn pt trong Word), hiển thị đồng nhất 1:1 giữa web và Word.</p>
                     </div>
 
                     <div>
                         <label class="block font-medium text-gray-700 mb-1 text-xs">Yêu cầu sư phạm bổ sung</label>
-                        <input type="text" id="extraNote" 
+                        <input type="text" id="extraNote"
                             value="Bám sát Yêu cầu cần đạt của Chương trình GDPT 2018 và nội dung SGK Kết nối tri thức với cuộc sống."
                             class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-xs">
                     </div>
 
-                    <button onclick="generateExam()" id="btnGenerate" 
+                    <button onclick="generateExam()" id="btnGenerate"
                         class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center space-x-2 mt-2">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>TẠO ĐỀ GỐC & ĐỀ DỰ PHÒNG 7991</span>
+                        <span>TẠO ĐỀ GỐC &amp; ĐỀ DỰ PHÒNG 7991</span>
                     </button>
                 </div>
             </div>
@@ -361,7 +399,7 @@
                 <button type="button" onmousedown="event.preventDefault(); insertHTMLAtCursor('∈')" class="math-btn">∈</button>
                 <button type="button" onmousedown="event.preventDefault(); insertHTMLAtCursor('π')" class="math-btn">π</button>
                 <button type="button" onmousedown="event.preventDefault(); insertHTMLAtCursor('°')" class="math-btn">°</button>
-                
+
                 <div class="h-4 w-[1px] bg-slate-300 mx-1"></div>
                 <input type="file" id="imageUploader" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
                 <button type="button" onmousedown="event.preventDefault(); triggerImageUpload()" class="math-btn bg-emerald-50 border-emerald-400 text-emerald-800 flex items-center gap-1" title="Chọn ảnh từ máy hoặc nhấn Ctrl+V dán thẳng ảnh vào đề">
@@ -370,12 +408,12 @@
             </div>
 
             <div class="bg-gray-200 p-4 rounded-b-xl border-x border-b border-gray-300 min-h-[650px] max-h-[82vh] overflow-y-auto relative">
-                
+
                 <!-- Trạng thái trống -->
                 <div id="emptyState" class="flex flex-col items-center justify-center h-[550px] text-gray-500 text-center px-6">
                     <i class="fa-solid fa-layer-group text-6xl text-gray-300 mb-4"></i>
                     <h3 class="text-lg font-semibold text-gray-700">Sẵn sàng tạo đề đúng form Trường THCS Kiên Lương</h3>
-                    <p class="text-sm max-w-md mt-1">Tự động sinh <b>Ma trận + Đặc tả</b>, <b>Đề gốc + Đề dự phòng</b> theo đúng tiêu đề, hộp Mã đề, Số báo danh, cấu trúc A/B, footer <i>Trang X/Y Mã đề ...</i> và tạo nhanh <b>Đề cương ôn tập</b>.</p>
+                    <p class="text-sm max-w-md mt-1">Tự động sinh <b>Ma trận + Đặc tả</b>, <b>Đề gốc + Đề dự phòng</b> theo đúng khổ A4 chuẩn Word (2 cột đáp án A/B/C/D cố định, hộp Mã đề, đường kẻ ngang, chân trang <i>Trang X/Y Mã đề ...</i>) và tạo nhanh <b>Đề cương ôn tập</b>.</p>
                     <div class="mt-4 flex flex-wrap justify-center gap-2.5">
                         <button onclick="openApiKeyModal(false)" class="text-xs bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 font-semibold px-4 py-2 rounded-lg shadow-sm transition">
                             <i class="fa-solid fa-key text-amber-600 mr-1"></i> Hướng dẫn lấy Gemini API Key miễn phí
@@ -396,16 +434,16 @@
                 <!-- Khu vực xem trước & Chỉnh sửa trực tiếp -->
                 <div id="previewContainer" class="hidden">
                     <div class="bg-blue-50 border border-blue-200 text-blue-800 text-xs px-3 py-1.5 rounded-lg mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <span><i class="fa-solid fa-circle-info mr-1"></i> Nhấp vào văn bản để sửa trực tiếp, chèn phân số/dấu căn (<b>√x</b>) hoặc dán ảnh (<b>Ctrl+V</b>). Khi xuất <b>.doc</b>, chân trang <b>Trang X/Y Mã đề...</b> sẽ tự động gắn chuẩn Word.</span>
+                        <span><i class="fa-solid fa-circle-info mr-1"></i> Khung xem trước hiển thị đúng khổ A4 chuẩn Word (18cm vùng chữ). Nhấp vào văn bản để sửa, chèn phân số/dấu căn (<b>√x</b>) hoặc dán ảnh (<b>Ctrl+V</b>).</span>
                     </div>
 
-                    <div id="content-matrix" class="doc-preview" contenteditable="true"></div>
-                    <div id="content-spec" class="doc-preview hidden" contenteditable="true"></div>
+                    <div id="content-matrix" class="doc-preview wide-preview" contenteditable="true"></div>
+                    <div id="content-spec" class="doc-preview wide-preview hidden" contenteditable="true"></div>
 
-                    <!-- Tab 3: Đề gốc (tách riêng tờ đề và đáp án để xuất Footer Word chuẩn xác) -->
+                    <!-- Tab 3: Đề gốc -->
                     <div id="content-exam" class="hidden space-y-4">
                         <div class="bg-white px-4 py-2.5 rounded-lg shadow-sm border border-blue-200 flex flex-wrap justify-between items-center gap-2">
-                            <span class="text-xs font-bold text-blue-900"><i class="fa-solid fa-file-lines mr-1"></i> Đề chính thức theo form trường (có tự động gắn chân trang Word)</span>
+                            <span class="text-xs font-bold text-blue-900"><i class="fa-solid fa-file-lines mr-1"></i> Đề chính thức theo form trường (khớp 1:1 bố cục khi xuất Word)</span>
                             <button onclick="exportSingleExamWord('main')" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-file-word"></i> Tải riêng Đề gốc (.doc)
                             </button>
@@ -444,7 +482,7 @@
                                     <label class="text-xs font-bold text-purple-900">Phiên bản:</label>
                                     <select id="outlineModeSelect" onchange="toggleOutlineAnswers()" class="bg-white border border-purple-300 rounded px-2 py-0.5 text-xs font-semibold text-purple-900 focus:outline-none">
                                         <option value="student" selected>Bản phát Học sinh (Ẩn đáp án)</option>
-                                        <option value="teacher">Bản Giáo viên (Kèm đáp án & gợi ý)</option>
+                                        <option value="teacher">Bản Giáo viên (Kèm đáp án &amp; gợi ý)</option>
                                     </select>
                                 </div>
                             </div>
@@ -460,7 +498,7 @@
                             </div>
                             <h4 class="text-base font-bold text-gray-800">Tạo nhanh Đề cương ôn tập đồng bộ với Đề kiểm tra</h4>
                             <p class="text-xs text-gray-600 max-w-lg mx-auto mt-1.5 leading-relaxed">
-                                Hệ thống sẽ đối chiếu trực tiếp với <b>Ma trận & Bản đặc tả</b> của đề thi hiện tại để biên soạn:
+                                Hệ thống sẽ đối chiếu trực tiếp với <b>Ma trận &amp; Bản đặc tả</b> của đề thi hiện tại để biên soạn:
                                 <br><b>1. Hệ thống kiến thức trọng tâm</b> (tóm tắt lý thuyết ngắn gọn theo từng bài học).
                                 <br><b>2. Hệ thống bài tập ôn luyện</b> (đủ 3 dạng thức CV 7991, khác ngữ liệu để không lộ đề thi).
                             </p>
@@ -472,7 +510,7 @@
 
                         <div id="outlineLoadingPanel" class="hidden bg-white rounded-xl border border-purple-200 p-10 text-center">
                             <div class="loader mx-auto mb-3"></div>
-                            <h4 class="text-sm font-bold text-purple-900" id="outlineLoadingTitle">Đang hệ thống hóa kiến thức trọng tâm & biên soạn bài tập ôn tập...</h4>
+                            <h4 class="text-sm font-bold text-purple-900" id="outlineLoadingTitle">Đang hệ thống hóa kiến thức trọng tâm &amp; biên soạn bài tập ôn tập...</h4>
                             <p class="text-xs text-gray-500 mt-1">Quá trình mất khoảng 15 - 25 giây. Vui lòng đợi trong giây lát...</p>
                         </div>
 
@@ -511,8 +549,8 @@
                     <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
                         <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3 mb-4">
                             <div>
-                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i> KHO LƯU TRỮ NGÂN HÀNG ĐỀ KIỂM TRA & ĐỀ CƯƠNG</h3>
-                                <p class="text-xs text-gray-500 mt-0.5">Lưu trữ toàn bộ Ma trận, Đặc tả, Đề gốc, Đề dự phòng và Đề cương ôn tập (bao gồm cả công thức & hình ảnh đã chỉnh sửa).</p>
+                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i> KHO LƯU TRỮ NGÂN HÀNG ĐỀ KIỂM TRA &amp; ĐỀ CƯƠNG</h3>
+                                <p class="text-xs text-gray-500 mt-0.5">Lưu trữ toàn bộ Ma trận, Đặc tả, Đề gốc, Đề dự phòng và Đề cương ôn tập (bao gồm cả công thức &amp; hình ảnh đã chỉnh sửa).</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <input type="file" id="jsonBankUploader" accept=".json" class="hidden" onchange="importExamFromJSON(event)">
@@ -563,7 +601,7 @@
                         <div class="flex-1">
                             <p class="font-bold text-gray-800">Mở trang Google AI Studio</p>
                             <p class="text-xs text-gray-600 mt-0.5">Bấm vào nút bên dưới để mở trang cấp mã API chính thức của Google (mở ở tab mới):</p>
-                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" 
+                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"
                                class="inline-flex items-center gap-1.5 mt-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-xs transition">
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                 <span>Mở Google AI Studio (aistudio.google.com)</span>
@@ -583,7 +621,7 @@
                         <span class="bg-blue-700 text-white font-bold text-xs w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5">3</span>
                         <div>
                             <p class="font-bold text-gray-800">Nhấn nút "Create API key" (Tạo khóa API)</p>
-                            <p class="text-xs text-gray-600 mt-0.5">Ở góc trên bên phải màn hình Google AI Studio, bấm nút xanh <b>Create API key</b> -> Chọn <b>Create API key in new project</b> (Tạo khóa API trong dự án mới).</p>
+                            <p class="text-xs text-gray-600 mt-0.5">Ở góc trên bên phải màn hình Google AI Studio, bấm nút xanh <b>Create API key</b> -&gt; Chọn <b>Create API key in new project</b> (Tạo khóa API trong dự án mới).</p>
                         </div>
                     </div>
 
@@ -599,10 +637,10 @@
                 <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200">
                     <label class="block text-xs font-bold text-blue-900 mb-1.5">Dán mã API Key của bạn vào đây để lưu ngay:</label>
                     <div class="flex gap-2">
-                        <input type="text" id="modalApiKeyInput" placeholder="Dán mã AIzaSy... vào đây" 
+                        <input type="text" id="modalApiKeyInput" placeholder="Dán mã AIzaSy... vào đây"
                             class="flex-1 bg-white border border-blue-300 rounded-lg px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none">
                         <button type="button" onclick="saveApiKeyFromModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition shrink-0">
-                            <i class="fa-solid fa-check mr-1"></i> Lưu & Sử dụng
+                            <i class="fa-solid fa-check mr-1"></i> Lưu &amp; Sử dụng
                         </button>
                     </div>
                 </div>
@@ -731,7 +769,7 @@
             }
         };
 
-        // Helpers chuẩn hóa theo form trường
+        // ==================== HELPERS CHUẨN HÓA FORM TRƯỜNG (WEB = WORD 1:1) ====================
         function getFormMetaFromSidebar() {
             return {
                 governingBody: document.getElementById('governingBody').value.trim() || 'UBND XÃ KIÊN LƯƠNG',
@@ -741,7 +779,7 @@
                 grade: document.getElementById('grade').value,
                 examType: document.getElementById('examType').value,
                 duration: document.getElementById('duration').value || '45',
-                examPageCount: Math.max(1, parseInt(document.getElementById('examPageCount').value) || 2),
+                examPageCount: Math.max(1, parseInt(document.getElementById('examPageCount').value, 10) || 2),
                 baseExamCode: document.getElementById('baseExamCode').value.trim() || '001',
                 examDate: document.getElementById('examDate').value.trim()
             };
@@ -752,7 +790,7 @@
         }
 
         function formatDateDisplay(d) {
-            return (d && d.trim()) ? d.trim() : '&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/';
+            return (d && d.trim()) ? d.trim() : '&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/';
         }
 
         function formatExamCode(baseCode, offset = 0) {
@@ -765,10 +803,237 @@
             return offset === 0 ? clean : `${clean}-${offset + 1}`;
         }
 
-        function shortUnderlineTableHTML(widthPercent = '46%') {
-            return `<table class="no-border" align="center" style="width:${widthPercent}; border:none; border-collapse:collapse; margin:1px auto 3px auto;">
-                        <tr style="border:none;"><td style="border:none; border-top:1px solid #000; padding:0; height:1px; font-size:1pt; line-height:1pt;">&nbsp;</td></tr>
-                    </table>`;
+        // Đường gạch chân ngắn căn giữa bằng bảng 3 cột cố định (không floating, không lệch trên Word)
+        function buildHeaderUnderlineHTML(sidePct = 27, midPct = 46) {
+            return `<table class="layout-table" border="0" width="100%" cellspacing="0" cellpadding="0" style="width:100%; border-collapse:collapse; border:none; mso-border-alt:none; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-overlap:never; margin:0;">
+                <colgroup><col style="width:${sidePct}%"><col style="width:${midPct}%"><col style="width:${sidePct}%"></colgroup>
+                <tr>
+                    <td width="${sidePct}%" style="width:${sidePct}%; border:none; mso-border-alt:none; padding:0;"><p style="margin:0; font-size:1pt; line-height:2pt; mso-line-height-rule:exactly;">&nbsp;</p></td>
+                    <td width="${midPct}%" style="width:${midPct}%; border:none; border-top:0.75pt solid #000; mso-border-top-alt:solid windowtext .75pt; mso-border-right-alt:none; mso-border-bottom-alt:none; mso-border-left-alt:none; padding:0;"><p style="margin:0; font-size:1pt; line-height:2pt; mso-line-height-rule:exactly;">&nbsp;</p></td>
+                    <td width="${sidePct}%" style="width:${sidePct}%; border:none; mso-border-alt:none; padding:0;"><p style="margin:0; font-size:1pt; line-height:2pt; mso-line-height-rule:exactly;">&nbsp;</p></td>
+                </tr>
+            </table>`;
+        }
+
+        // Bảng 2 cột cố định cho phương án A, B, C, D (Word không hỗ trợ CSS grid -> bảng cố định giúp hiển thị 1:1 Web = Word)
+        function buildOptionsTableHTML(options, letters = ['A', 'B', 'C', 'D']) {
+            const opts = (options || []).map((opt, i) => {
+                const clean = String(opt || '').replace(/^[A-D][\.\)]\s*/i, '');
+                return `<b>${letters[i]}.</b> ${formatMathAndLines(clean)}`;
+            });
+            let rowsHTML = '';
+            for (let i = 0; i < opts.length; i += 2) {
+                const left = opts[i] || '';
+                const right = opts[i + 1] || '';
+                rowsHTML += `<tr>
+                    <td width="50%" valign="top" style="width:50%; border:none; mso-border-alt:none; vertical-align:top; padding:1.5pt 8pt 1.5pt 12pt; font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;"><span style="font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;">${left}</span></td>
+                    <td width="50%" valign="top" style="width:50%; border:none; mso-border-alt:none; vertical-align:top; padding:1.5pt 0 1.5pt 6pt; font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;"><span style="font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;">${right}</span></td>
+                </tr>`;
+            }
+            return `<table class="opts-table" border="0" width="100%" cellspacing="0" cellpadding="0" style="width:100%; border-collapse:collapse; border:none; mso-border-alt:none; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-overlap:never; margin:1pt 0 4pt 0;">
+                <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+                <tbody>${rowsHTML}</tbody>
+            </table>`;
+        }
+
+        // Gắn thuộc tính cố định (border="0", colgroup, pt widths) vào bảng để Microsoft Word không tự co giãn cột
+        function normalizeFixedTableForWord(tbl, totalWidthPt, colRatios, tdInlinePatch = false) {
+            tbl.setAttribute('border', '0');
+            tbl.setAttribute('cellspacing', '0');
+            tbl.setAttribute('cellpadding', '0');
+            tbl.setAttribute('width', String(Math.round(totalWidthPt * 96 / 72)));
+            tbl.removeAttribute('align');
+            tbl.style.width = `${totalWidthPt}pt`;
+            tbl.style.borderCollapse = 'collapse';
+            tbl.style.tableLayout = 'fixed';
+            tbl.style.setProperty('mso-table-layout-alt', 'fixed');
+            tbl.style.setProperty('mso-table-lspace', '0pt');
+            tbl.style.setProperty('mso-table-rspace', '0pt');
+            tbl.style.setProperty('mso-table-overlap', 'never');
+
+            let cg = tbl.querySelector(':scope > colgroup');
+            if (cg) cg.remove();
+            cg = document.createElement('colgroup');
+            const colPts = colRatios.map(r => Math.round(totalWidthPt * r * 10) / 10);
+            colPts.forEach(pt => {
+                const col = document.createElement('col');
+                col.style.width = `${pt}pt`;
+                col.setAttribute('width', String(Math.round(pt * 96 / 72)));
+                cg.appendChild(col);
+            });
+            tbl.insertBefore(cg, tbl.firstChild);
+
+            if (tdInlinePatch) {
+                const rows = Array.from(tbl.rows);
+                rows.forEach(tr => {
+                    const cells = Array.from(tr.cells);
+                    if (cells.length === colPts.length) {
+                        cells.forEach((td, i) => {
+                            td.style.width = `${colPts[i]}pt`;
+                            td.setAttribute('width', String(Math.round(colPts[i] * 96 / 72)));
+                        });
+                    }
+                });
+            }
+        }
+
+        // Tự động nâng cấp HTML đề thi cũ (display:grid, code-box lồng, table.no-border...) sang cấu trúc bảng chuẩn Word
+        function upgradeLegacyOptionsAndTables(rootEl) {
+            // 1. Chuyển toàn bộ khối đáp án display:grid -> bảng 2 cột cố định (opts-table)
+            rootEl.querySelectorAll('div[style*="grid-template-columns"]').forEach(gridDiv => {
+                const childDivs = Array.from(gridDiv.children).filter(el => el.tagName === 'DIV');
+                if (childDivs.length >= 2) {
+                    const tbl = document.createElement('table');
+                    tbl.className = 'opts-table';
+                    tbl.setAttribute('border', '0');
+                    tbl.setAttribute('width', '100%');
+                    tbl.setAttribute('cellspacing', '0');
+                    tbl.setAttribute('cellpadding', '0');
+                    tbl.style.cssText = 'width:100%; border-collapse:collapse; border:none; mso-border-alt:none; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-overlap:never; margin:1pt 0 4pt 0;';
+                    const cg = document.createElement('colgroup');
+                    cg.innerHTML = '<col style="width:50%"><col style="width:50%">';
+                    tbl.appendChild(cg);
+
+                    const tbody = document.createElement('tbody');
+                    for (let i = 0; i < childDivs.length; i += 2) {
+                        const tr = document.createElement('tr');
+                        const td1 = document.createElement('td');
+                        td1.setAttribute('width', '50%');
+                        td1.setAttribute('valign', 'top');
+                        td1.style.cssText = "width:50%; border:none; mso-border-alt:none; vertical-align:top; padding:1.5pt 8pt 1.5pt 12pt; font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;";
+                        td1.innerHTML = `<span style="font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;">${childDivs[i].innerHTML}</span>`;
+
+                        const td2 = document.createElement('td');
+                        td2.setAttribute('width', '50%');
+                        td2.setAttribute('valign', 'top');
+                        td2.style.cssText = "width:50%; border:none; mso-border-alt:none; vertical-align:top; padding:1.5pt 0 1.5pt 6pt; font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;";
+                        td2.innerHTML = childDivs[i + 1]
+                            ? `<span style="font-family:'Times New Roman', serif; font-size:12.5pt; line-height:1.3;">${childDivs[i + 1].innerHTML}</span>`
+                            : '';
+
+                        tr.appendChild(td1);
+                        tr.appendChild(td2);
+                        tbody.appendChild(tr);
+                    }
+                    tbl.appendChild(tbody);
+                    gridDiv.replaceWith(tbl);
+                }
+            });
+
+            // 2. Đảm bảo mọi opts-table đã có sẵn đều đủ border="0", colgroup, mso-table-layout-alt:fixed
+            rootEl.querySelectorAll('table.opts-table').forEach(tbl => {
+                tbl.setAttribute('border', '0');
+                tbl.setAttribute('width', '100%');
+                tbl.setAttribute('cellspacing', '0');
+                tbl.setAttribute('cellpadding', '0');
+                tbl.style.borderCollapse = 'collapse';
+                tbl.style.border = 'none';
+                tbl.style.tableLayout = 'fixed';
+                tbl.style.setProperty('mso-border-alt', 'none');
+                tbl.style.setProperty('mso-table-layout-alt', 'fixed');
+                tbl.style.setProperty('mso-table-lspace', '0pt');
+                tbl.style.setProperty('mso-table-rspace', '0pt');
+                tbl.style.setProperty('mso-table-overlap', 'never');
+                if (!tbl.querySelector(':scope > colgroup')) {
+                    const cg = document.createElement('colgroup');
+                    cg.innerHTML = '<col style="width:50%"><col style="width:50%">';
+                    tbl.insertBefore(cg, tbl.firstChild);
+                }
+                tbl.querySelectorAll('td').forEach(td => {
+                    td.setAttribute('valign', 'top');
+                    td.style.border = 'none';
+                    td.style.setProperty('mso-border-alt', 'none');
+                    td.style.verticalAlign = 'top';
+                    td.style.fontFamily = "'Times New Roman', serif";
+                    td.style.fontSize = '12.5pt';
+                    td.style.lineHeight = '1.3';
+                });
+            });
+
+            // 3. Gỡ bảng lồng code-box có align="right" -> ô có viền trực tiếp không gây lỗi ô vuông/floating trong Word
+            rootEl.querySelectorAll('table.code-box').forEach(cb => {
+                const cbTd = cb.querySelector('td');
+                const parentTd = cb.parentElement;
+                if (cbTd && parentTd && parentTd.tagName === 'TD' && parentTd.parentElement) {
+                    const tr = parentTd.parentElement;
+                    const dateTd = tr.querySelector('td');
+                    if (dateTd && dateTd !== parentTd) {
+                        dateTd.setAttribute('width', '71%');
+                        dateTd.style.cssText = "width:71%; border:none; mso-border-alt:none; text-align:center; vertical-align:middle; padding:2pt 6pt 0 0; font-size:11.5pt;";
+                        parentTd.setAttribute('width', '27%');
+                        parentTd.setAttribute('data-field', 'codeBox');
+                        parentTd.style.cssText = "width:27%; border:0.75pt solid #000; mso-border-alt:solid windowtext .75pt; text-align:center; vertical-align:middle; padding:3pt 4pt; font-weight:bold; white-space:nowrap; font-size:11.5pt;";
+                        parentTd.innerHTML = cbTd.innerHTML.trim();
+
+                        if (tr.children.length < 3) {
+                            const spacer = document.createElement('td');
+                            spacer.setAttribute('width', '2%');
+                            spacer.style.cssText = 'width:2%; border:none; mso-border-alt:none; padding:0;';
+                            spacer.innerHTML = '<p style="margin:0; font-size:1pt; line-height:1pt; mso-line-height-rule:exactly;">&nbsp;</p>';
+                            tr.appendChild(spacer);
+                        }
+                        const subTbl = tr.closest('table');
+                        if (subTbl) {
+                            subTbl.classList.remove('no-border');
+                            subTbl.classList.add('layout-table');
+                            subTbl.setAttribute('border', '0');
+                            subTbl.setAttribute('width', '100%');
+                            subTbl.setAttribute('cellspacing', '0');
+                            subTbl.setAttribute('cellpadding', '0');
+                            subTbl.style.cssText = 'width:100%; border:none; mso-border-alt:none; border-collapse:collapse; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-overlap:never; margin:5pt 0 0 0;';
+                        }
+                        return;
+                    }
+                }
+                cb.removeAttribute('align');
+            });
+
+            // 4. Chuyển các table.no-border gạch chân ngắn / đường kẻ ngang cũ sang cấu trúc chuẩn
+            Array.from(rootEl.querySelectorAll('table.no-border')).forEach(tbl => {
+                const trs = tbl.querySelectorAll('tr');
+                const tds = tbl.querySelectorAll('td');
+                if (trs.length === 1 && tds.length === 1 && (tds[0].textContent || '').replace(/\u00a0/g, '').trim() === '') {
+                    const tdStyle = tds[0].getAttribute('style') || '';
+                    if (tdStyle.includes('border-top')) {
+                        if (tbl.getAttribute('align') === 'center') {
+                            const wMatch = (tbl.getAttribute('style') || '').match(/width\s*:\s*(\d+)%/);
+                            const midPct = wMatch ? Math.min(80, Math.max(18, parseInt(wMatch[1], 10))) : 46;
+                            const sidePct = Math.round((100 - midPct) / 2);
+                            const wrapper = document.createElement('div');
+                            wrapper.innerHTML = buildHeaderUnderlineHTML(sidePct, 100 - sidePct * 2);
+                            tbl.replaceWith(wrapper.firstElementChild);
+                        } else {
+                            const hrP = document.createElement('p');
+                            hrP.style.cssText = 'border:none; border-bottom:0.75pt solid #000; mso-border-bottom-alt:solid windowtext .75pt; font-size:1pt; line-height:1pt; mso-line-height-rule:exactly; margin:0 0 8pt 0; padding:0;';
+                            hrP.innerHTML = '<span style="font-size:1pt;">&nbsp;</span>';
+                            tbl.replaceWith(hrP);
+                        }
+                        return;
+                    }
+                }
+                tbl.classList.remove('no-border');
+                tbl.classList.add('layout-table');
+                tbl.setAttribute('border', '0');
+                tbl.removeAttribute('align');
+            });
+
+            // 5. Đánh dấu data-table cho các bảng dữ liệu cũ
+            rootEl.querySelectorAll('table').forEach(tbl => {
+                if (!tbl.classList.contains('layout-table') &&
+                    !tbl.classList.contains('opts-table') &&
+                    !tbl.classList.contains('math-frac') &&
+                    !tbl.classList.contains('code-box')) {
+                    tbl.classList.add('data-table');
+                }
+            });
+        }
+
+        function upgradeHTMLString(html) {
+            if (!html) return '';
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            upgradeLegacyOptionsAndTables(tmp);
+            return tmp.innerHTML;
         }
 
         function updateHeaderFieldsLive() {
@@ -789,7 +1054,6 @@
             document.querySelectorAll('[data-field="examDate"]').forEach(el => el.innerHTML = `Ngày kiểm tra: ${dateDisp}`);
             document.querySelectorAll('[data-field="pagesNote"]').forEach(el => el.textContent = `(Đề có ${paddedPages} trang)`);
 
-            // Cập nhật riêng đề gốc & dự phòng
             ['content-exam-paper', 'content-backup-paper'].forEach(pid => {
                 const paper = document.getElementById(pid);
                 if (!paper) return;
@@ -800,7 +1064,6 @@
                 if (ftrEl) ftrEl.textContent = `Trang 1/${fm.examPageCount} ${baseCodeLabel}`;
             });
 
-            // Cập nhật các bản trộn nếu đang hiển thị
             document.querySelectorAll('#shuffledOutput .shuffled-exam-block').forEach((blk, idx) => {
                 const codeLabel = `Mã đề ${formatExamCode(fm.baseExamCode, idx)}`;
                 blk.setAttribute('data-made', codeLabel);
@@ -872,7 +1135,6 @@
             closeApiKeyModal();
         }
 
-        // Bắt sự kiện Ctrl+V dán ảnh trên mọi vùng soạn thảo .doc-preview (kể cả bản trộn động)
         function setupGlobalImagePaste() {
             document.addEventListener('paste', (e) => {
                 const target = e.target.closest ? e.target.closest('.doc-preview') : null;
@@ -1075,11 +1337,11 @@
                     .filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent'))
                     .map(m => m.name.replace('models/', ''))
                     .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'));
-                
+
                 const selectEl = document.getElementById('modelSelect');
                 if (validModels.length > 0 && selectEl) {
                     const preferred = validModels.find(m => m.includes('3.8-flash')) || validModels.find(m => m.includes('flash')) || validModels[0];
-                    selectEl.innerHTML = validModels.map(m => 
+                    selectEl.innerHTML = validModels.map(m =>
                         `<option value="${m}" ${m === preferred ? 'selected' : ''}>${m}</option>`
                     ).join('');
                 }
@@ -1187,8 +1449,8 @@ QUY TẮC ĐỊNH DẠNG TOÁN HỌC CHUẨN WORD (RẤT QUAN TRỌNG):
 QUY TẮC KHẢO THÍ BẮT BUỘC:
 - Chỉ ra câu hỏi nằm TRONG GIỚI HẠN các chủ đề/bài học được cung cấp theo đúng SGK "Kết nối tri thức với cuộc sống".
 - Tổng điểm mỗi đề = 10.0 điểm:
-  + Phần I (Trắc nghiệm nhiều lựa chọn): ${p1} điểm (Mỗi câu 0.25 điểm -> gồm ${Math.round(p1/0.25)} câu).
-  + Phần II (Trắc nghiệm Đúng/Sai): ${p2} điểm (Mỗi câu 1.0 điểm gồm 4 ý a, b, c, d -> gồm ${Math.round(p2/1.0)} câu).
+  + Phần I (Trắc nghiệm nhiều lựa chọn): ${p1} điểm (Mỗi câu 0.25 điểm -> gồm ${Math.round(p1 / 0.25)} câu).
+  + Phần II (Trắc nghiệm Đúng/Sai): ${p2} điểm (Mỗi câu 1.0 điểm gồm 4 ý a, b, c, d -> gồm ${Math.round(p2 / 1.0)} câu).
   + Phần III (Tự luận): ${p3} điểm.
 - Trong phần "huong_dan_cham" của tự luận, trình bày từng ý nhỏ trên từng dòng riêng biệt (ngăn cách rõ bằng \\n) kèm biểu điểm từng ý.
 - Trả về DUY NHẤT một đối tượng JSON hợp lệ theo đúng cấu trúc được yêu cầu.`;
@@ -1456,41 +1718,31 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             const yearDisp = formatYearDisplay(meta.schoolYear);
             const letters = ['A', 'B', 'C', 'D'];
             const versionSubtitle = showAnswers
-                ? `<p style="margin:2px 0 0 0; font-weight:bold; color:#1e40af;">(BẢN DÀNH CHO GIÁO VIÊN - KÈM ĐÁP ÁN & HƯỚNG DẪN GIẢI)</p>`
-                : `<p style="margin:2px 0 0 0; font-style:italic; font-weight:normal;">(Bản phát học sinh - Bám sát CT GDPT 2018 & SGK Kết nối tri thức)</p>`;
+                ? `<p style="margin:2pt 0 0 0; font-weight:bold; color:#1e40af; text-align:center;">(BẢN DÀNH CHO GIÁO VIÊN - KÈM ĐÁP ÁN &amp; HƯỚNG DẪN GIẢI)</p>`
+                : `<p style="margin:2pt 0 0 0; font-style:italic; font-weight:normal; text-align:center;">(Bản phát học sinh - Bám sát CT GDPT 2018 &amp; SGK Kết nối tri thức)</p>`;
 
             let theoryHTML = (outlineObj.kien_thuc_trong_tam || []).map((item, idx) => `
-                <div style="margin-bottom:10px;">
-                    <p style="margin:0 0 4px 0; font-weight:bold; color:#000;">${idx + 1}. ${item.chu_de}</p>
-                    <div style="padding-left:14px; line-height:1.45;">${formatMathAndLines(item.noi_dung_tom_tat)}</div>
+                <div style="margin-bottom:8pt;">
+                    <p style="margin:0 0 2pt 0; font-weight:bold; font-size:12.5pt;">${idx + 1}. ${item.chu_de}</p>
+                    <p style="margin:0; padding-left:12pt; font-size:12.5pt; line-height:1.35;">${formatMathAndLines(item.noi_dung_tom_tat)}</p>
                 </div>
             `).join('');
 
             const d1 = outlineObj.bai_tap_on_tap?.dang_1 || [];
             let d1HTML = d1.map((q, idx) => `
-                <div style="margin-bottom:8px;">
-                    <p style="margin:0;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; padding-left:15px; margin-top:3px;">
-                        ${(q.phuong_an || []).map((opt, i) => `<div><b>${letters[i]}.</b> ${formatMathAndLines(opt.replace(/^[A-D]\.\s*/, ''))}</div>`).join('')}
-                    </div>
-                </div>
+                <p style="margin:5pt 0 1.5pt 0; font-size:12.5pt; line-height:1.3;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
+                ${buildOptionsTableHTML(q.phuong_an, letters)}
             `).join('');
 
             const d2 = outlineObj.bai_tap_on_tap?.dang_2 || [];
             let d2HTML = d2.map((q, idx) => `
-                <div style="margin-bottom:10px;">
-                    <p style="margin:0;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.ngu_lieu)}</p>
-                    <div style="padding-left:15px; margin-top:4px;">
-                        ${(q.cac_y || []).map(item => `<p style="margin:2px 0;"><b>${item.ky_hieu})</b> ${formatMathAndLines(item.noi_dung)}</p>`).join('')}
-                    </div>
-                </div>
+                <p style="margin:6pt 0 2pt 0; font-size:12.5pt; line-height:1.3;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.ngu_lieu)}</p>
+                ${(q.cac_y || []).map(item => `<p style="margin:1.5pt 0 1.5pt 12pt; font-size:12.5pt; line-height:1.3;"><b>${item.ky_hieu})</b> ${formatMathAndLines(item.noi_dung)}</p>`).join('')}
             `).join('');
 
             const d3 = outlineObj.bai_tap_on_tap?.dang_3 || [];
             let d3HTML = d3.map((q, idx) => `
-                <div style="margin-bottom:8px;">
-                    <p style="margin:0;"><b>Bài ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
-                </div>
+                <p style="margin:5pt 0 2pt 0; font-size:12.5pt; line-height:1.3;"><b>Bài ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
             `).join('');
 
             let answerSectionHTML = '';
@@ -1508,27 +1760,25 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                 let ansD3Rows = d3.map((q, idx) => `
                     <tr>
                         <td style="text-align:center; font-weight:bold;">Bài ${idx + 1}</td>
-                        <td style="line-height:1.45; text-align:left;">${formatMathAndLines(q.huong_dan_giai)}</td>
+                        <td style="line-height:1.35; text-align:left;">${formatMathAndLines(q.huong_dan_giai)}</td>
                     </tr>
                 `).join('');
 
                 answerSectionHTML = `
-                    <hr style="border-top: 2px dashed #666; margin: 22px 0;">
-                    <div style="text-align:center; font-weight:bold; margin-bottom:10px;">
-                        <p style="font-size:13.5pt; margin:0;">ĐÁP ÁN & HƯỚNG DẪN ÔN TẬP</p>
-                    </div>
-                    <p style="font-weight:bold; margin:6px 0;">I. Đáp án Dạng 1 (Trắc nghiệm nhiều lựa chọn):</p>
-                    <table>
+                    <hr style="border:none; border-top:1.5pt dashed #666; margin:16pt 0 12pt 0;">
+                    <p style="text-align:center; font-weight:bold; font-size:13.5pt; margin:0 0 8pt 0;">ĐÁP ÁN &amp; HƯỚNG DẪN ÔN TẬP</p>
+                    <p style="font-weight:bold; margin:6pt 0 3pt 0; font-size:12pt;">I. Đáp án Dạng 1 (Trắc nghiệm nhiều lựa chọn):</p>
+                    <table class="data-table">
                         <tr>${ansD1Cells}</tr>
                         <tr>${ansD1Vals}</tr>
                     </table>
-                    <p style="font-weight:bold; margin:6px 0;">II. Đáp án Dạng 2 (Trắc nghiệm Đúng/Sai):</p>
-                    <table>
+                    <p style="font-weight:bold; margin:6pt 0 3pt 0; font-size:12pt;">II. Đáp án Dạng 2 (Trắc nghiệm Đúng/Sai):</p>
+                    <table class="data-table">
                         <thead><tr><th>Câu</th><th>Ý a)</th><th>Ý b)</th><th>Ý c)</th><th>Ý d)</th></tr></thead>
                         <tbody>${ansD2Rows}</tbody>
                     </table>
-                    <p style="font-weight:bold; margin:6px 0;">III. Hướng dẫn giải Dạng 3 (Tự luận):</p>
-                    <table>
+                    <p style="font-weight:bold; margin:6pt 0 3pt 0; font-size:12pt;">III. Hướng dẫn giải Dạng 3 (Tự luận):</p>
+                    <table class="data-table">
                         <thead><tr><th style="width:14%;">Bài</th><th>Nội dung gợi ý / Hướng dẫn giải</th></tr></thead>
                         <tbody>${ansD3Rows}</tbody>
                     </table>
@@ -1536,43 +1786,41 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             }
 
             return `
-                <table class="no-border" style="border:none; border-collapse:collapse; width:100%; margin-bottom:10px; font-size:11.5pt;">
-                    <tr style="border:none;">
-                        <td style="border:none; text-align:center; width:39%; vertical-align:top; padding:0;">
-                            <div data-field="governing">${governing}</div>
-                            <div style="font-weight:bold;" data-field="school">${school}</div>
-                            ${shortUnderlineTableHTML('46%')}
-                            <div style="margin-top:2px;">TỔ CHUYÊN MÔN</div>
+                <table class="layout-table" data-layout="header" border="0" width="100%" cellspacing="0" cellpadding="0" style="width:100%; border-collapse:collapse; border:none; mso-border-alt:none; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-overlap:never; margin:0; font-size:11.5pt; line-height:1.25;">
+                    <colgroup><col style="width:38%"><col style="width:62%"></colgroup>
+                    <tr>
+                        <td width="38%" valign="top" style="width:38%; border:none; mso-border-alt:none; text-align:center; vertical-align:top; padding:0 4pt 0 0;">
+                            <p style="margin:0; text-align:center;" data-field="governing">${governing}</p>
+                            <p style="margin:0; font-weight:bold; text-align:center;" data-field="school">${school}</p>
+                            ${buildHeaderUnderlineHTML(27, 46)}
+                            <p style="margin:2pt 0 0 0; text-align:center;">TỔ CHUYÊN MÔN</p>
                         </td>
-                        <td style="border:none; text-align:center; width:61%; vertical-align:top; padding:0;">
-                            <div style="font-weight:bold;">ĐỀ CƯƠNG ÔN TẬP ${meta.examType}</div>
-                            <div style="font-weight:bold;">NĂM HỌC ${yearDisp}</div>
-                            <div style="font-weight:bold;" data-field="subjectLine">MÔN: ${meta.subject.toUpperCase()} - LỚP ${meta.grade}</div>
+                        <td width="62%" valign="top" style="width:62%; border:none; mso-border-alt:none; text-align:center; vertical-align:top; padding:0 0 0 4pt;">
+                            <p style="margin:0; font-weight:bold; text-align:center;">ĐỀ CƯƠNG ÔN TẬP ${meta.examType}</p>
+                            <p style="margin:0; font-weight:bold; text-align:center;">NĂM HỌC ${yearDisp}</p>
+                            <p style="margin:0; font-weight:bold; text-align:center;" data-field="subjectLine">MÔN: ${meta.subject.toUpperCase()} - LỚP ${meta.grade}</p>
                             ${versionSubtitle}
                         </td>
                     </tr>
                 </table>
-                <p style="margin:8px 0 4px 0; padding-left:14px; font-size:12pt;">Họ và tên:.............................................................................. Lớp:..............................</p>
-                <table class="no-border" style="width:100%; border:none; border-collapse:collapse; margin:0 0 12px 0;">
-                    <tr style="border:none;"><td style="border:none; border-top:1px solid #000; padding:0; height:1px; font-size:1pt; line-height:1pt;">&nbsp;</td></tr>
-                </table>
+                <p style="margin:10pt 0 8pt 0; padding:0 0 5pt 12pt; font-size:12pt; border:none; border-bottom:0.75pt solid #000; mso-border-bottom-alt:solid windowtext .75pt;">Họ và tên:.............................................................................. Lớp:..............................</p>
 
-                <p style="font-weight:bold; font-size:13pt; margin:10px 0 8px 0; text-transform:uppercase;">A. HỆ THỐNG KIẾN THỨC TRỌNG TÂM</p>
+                <p style="font-weight:bold; font-size:13pt; margin:8pt 0 5pt 0; text-transform:uppercase;">A. HỆ THỐNG KIẾN THỨC TRỌNG TÂM</p>
                 ${theoryHTML}
 
-                <p style="font-weight:bold; font-size:13pt; margin:14px 0 8px 0; text-transform:uppercase;">B. HỆ THỐNG CÂU HỎI VÀ BÀI TẬP ÔN TẬP</p>
-                
-                <p style="font-weight:bold; margin:8px 0;">I. Trắc nghiệm nhiều phương án lựa chọn <i>(Khoanh tròn vào chữ cái đứng trước phương án đúng nhất)</i></p>
+                <p style="font-weight:bold; font-size:13pt; margin:12pt 0 5pt 0; text-transform:uppercase;">B. HỆ THỐNG CÂU HỎI VÀ BÀI TẬP ÔN TẬP</p>
+
+                <p style="font-weight:bold; font-size:12.5pt; margin:6pt 0 3pt 0;">I. Trắc nghiệm nhiều phương án lựa chọn <span style="font-weight:normal; font-style:italic;">(Khoanh tròn vào chữ cái đứng trước phương án đúng nhất)</span></p>
                 ${d1HTML}
 
-                <p style="font-weight:bold; margin:12px 0 8px 0;">II. Trắc nghiệm Đúng - Sai <i>(Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh chọn đúng hoặc sai)</i></p>
+                <p style="font-weight:bold; font-size:12.5pt; margin:10pt 0 3pt 0;">II. Trắc nghiệm Đúng - Sai <span style="font-weight:normal; font-style:italic;">(Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh chọn đúng hoặc sai)</span></p>
                 ${d2HTML}
 
-                <p style="font-weight:bold; margin:12px 0 8px 0;">III. Bài tập tự luận trọng tâm</p>
+                <p style="font-weight:bold; font-size:12.5pt; margin:10pt 0 3pt 0;">III. Bài tập tự luận trọng tâm</p>
                 ${d3HTML}
 
-                <p style="text-align:center; font-weight:bold; margin-top:15px;">--------- HẾT---------</p>
-                <p style="text-align:center; font-weight:bold; font-style:italic; margin-top:4px;">Chúc các em ôn tập tốt và đạt kết quả cao!</p>
+                <p style="text-align:center; font-weight:bold; margin:14pt 0 3pt 0;">--------- HẾT---------</p>
+                <p style="text-align:center; font-weight:bold; font-style:italic; margin:0;">Chúc các em ôn tập tốt và đạt kết quả cao!</p>
                 ${answerSectionHTML}
             `;
         }
@@ -1586,7 +1834,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             }
             const mode = document.getElementById('outlineModeSelect').value === 'teacher' ? 'BanGV' : 'BanHS';
             const fileName = `DeCuongOnTap_${mode}_${currentExamData.meta.subject}_Lop${currentExamData.meta.grade}.doc`;
-            downloadWordSections([{ html: htmlContent, margin: '1.8cm 1.5cm 1.8cm 2cm' }], fileName);
+            downloadWordSections([{ html: htmlContent, margin: '1.5cm 1.5cm 1.8cm 1.5cm' }], fileName);
         }
 
         // ==================== RENDER MA TRẬN, ĐẶC TẢ, ĐỀ THI THEO FORM TRƯỜNG ====================
@@ -1628,15 +1876,15 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             }).join('');
 
             document.getElementById('content-matrix').innerHTML = `
-                <div style="text-align:center; font-weight:bold; margin-bottom:12px;">
-                    <p style="margin:0; font-weight:normal;" data-field="governing">${governing}</p>
-                    <p style="margin:0;" data-field="school">${school}</p>
-                    ${shortUnderlineTableHTML('24%')}
-                    <p style="margin:6px 0 4px 0; font-size:14pt;">MA TRẬN ĐỀ ${meta.examType}</p>
-                    <p style="margin:0; font-style:italic; font-weight:normal;">(Dùng chung cho Đề chính thức và Đề dự phòng)</p>
-                    <p style="margin:2px 0 0 0; font-style:italic; font-weight:normal;">Môn: ${meta.subject} - Lớp ${meta.grade} (SGK Kết nối tri thức) | Năm học: ${yearDisp} | Thời gian: ${meta.duration} phút</p>
+                <div style="text-align:center; margin-bottom:10pt;">
+                    <p style="margin:0; text-align:center;" data-field="governing">${governing}</p>
+                    <p style="margin:0; font-weight:bold; text-align:center;" data-field="school">${school}</p>
+                    ${buildHeaderUnderlineHTML(38, 24)}
+                    <p style="margin:6pt 0 2pt 0; font-size:14pt; font-weight:bold; text-align:center;">MA TRẬN ĐỀ ${meta.examType}</p>
+                    <p style="margin:0; font-style:italic; text-align:center;">(Dùng chung cho Đề chính thức và Đề dự phòng)</p>
+                    <p style="margin:2pt 0 0 0; font-style:italic; text-align:center;">Môn: ${meta.subject} - Lớp ${meta.grade} (SGK Kết nối tri thức) | Năm học: ${yearDisp} | Thời gian: ${meta.duration} phút</p>
                 </div>
-                <table>
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th rowspan="3">TT</th>
@@ -1683,7 +1931,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                     <td style="text-align:center;">${idx + 1}</td>
                     <td><b>${row.chu_de}</b></td>
                     <td>${row.noi_dung}</td>
-                    <td style="line-height:1.4;">${formatMathAndLines(row.yccd)}</td>
+                    <td style="line-height:1.35;">${formatMathAndLines(row.yccd)}</td>
                     <td>${row.cau_p1 || '-'}</td>
                     <td>${row.cau_p2 || '-'}</td>
                     <td>${row.cau_p3 || '-'}</td>
@@ -1691,15 +1939,15 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             `).join('');
 
             document.getElementById('content-spec').innerHTML = `
-                <div style="text-align:center; font-weight:bold; margin-bottom:12px;">
-                    <p style="margin:0; font-weight:normal;" data-field="governing">${governing}</p>
-                    <p style="margin:0;" data-field="school">${school}</p>
-                    ${shortUnderlineTableHTML('24%')}
-                    <p style="margin:6px 0 4px 0; font-size:14pt;">BẢN ĐẶC TẢ ĐỀ ${meta.examType}</p>
-                    <p style="margin:0; font-style:italic; font-weight:normal;">(Dùng chung cho Đề chính thức và Đề dự phòng)</p>
-                    <p style="margin:2px 0 0 0; font-style:italic; font-weight:normal;">Môn: ${meta.subject} - Lớp ${meta.grade} (Theo CT GDPT 2018 - Kết nối tri thức) | Năm học: ${yearDisp}</p>
+                <div style="text-align:center; margin-bottom:10pt;">
+                    <p style="margin:0; text-align:center;" data-field="governing">${governing}</p>
+                    <p style="margin:0; font-weight:bold; text-align:center;" data-field="school">${school}</p>
+                    ${buildHeaderUnderlineHTML(38, 24)}
+                    <p style="margin:6pt 0 2pt 0; font-size:14pt; font-weight:bold; text-align:center;">BẢN ĐẶC TẢ ĐỀ ${meta.examType}</p>
+                    <p style="margin:0; font-style:italic; text-align:center;">(Dùng chung cho Đề chính thức và Đề dự phòng)</p>
+                    <p style="margin:2pt 0 0 0; font-style:italic; text-align:center;">Môn: ${meta.subject} - Lớp ${meta.grade} (Theo CT GDPT 2018 - Kết nối tri thức) | Năm học: ${yearDisp}</p>
                 </div>
-                <table>
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th style="width:4%;">TT</th>
@@ -1728,14 +1976,14 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             document.getElementById('content-backup-answer').innerHTML = backupParts.answerHTML;
         }
 
-        // Xây dựng Đề thi & Hướng dẫn chấm chuẩn FORM ĐỀ KIỂM TRA CUỐI KÌ.doc
+        // Xây dựng Đề thi & Hướng dẫn chấm chuẩn form Trường THCS Kiên Lương (Web = Word 1:1)
         function buildExamParts(deThiObj, examBadgeText, maDeText) {
             const { meta } = currentExamData;
             const governing = (meta.governingBody || 'UBND XÃ KIÊN LƯƠNG').toUpperCase();
             const school = (meta.schoolName || 'TRƯỜNG THCS KIÊN LƯƠNG').toUpperCase();
             const yearDisp = formatYearDisplay(meta.schoolYear);
             const dateDisp = formatDateDisplay(meta.examDate);
-            const pageCount = parseInt(meta.examPageCount) || 2;
+            const pageCount = parseInt(meta.examPageCount, 10) || 2;
             const paddedPages = String(pageCount).padStart(2, '0');
             const letters = ['A', 'B', 'C', 'D'];
 
@@ -1746,14 +1994,10 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             let p1HTML = '';
             if (listP1.length > 0) {
                 p1HTML = `
-                    <p style="font-weight:bold; margin:6px 0 6px 0;">I. Trắc nghiệm nhiều phương án lựa chọn (${meta.p1} điểm). <span style="font-weight:normal; font-style:italic;">Thí sinh trả lời từ câu 1 đến câu ${listP1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</span></p>
+                    <p style="font-weight:bold; font-size:12.5pt; margin:4pt 0 4pt 0; line-height:1.3;">I. Trắc nghiệm nhiều phương án lựa chọn (${meta.p1} điểm). <span style="font-weight:normal; font-style:italic;">Thí sinh trả lời từ câu 1 đến câu ${listP1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</span></p>
                     ${listP1.map((q, idx) => `
-                        <div style="margin-bottom:8px;">
-                            <p style="margin:0;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
-                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; padding-left:15px; margin-top:3px;">
-                                ${(q.phuong_an || []).map((opt, i) => `<div><b>${letters[i]}.</b> ${formatMathAndLines(opt.replace(/^[A-D]\.\s*/, ''))}</div>`).join('')}
-                            </div>
-                        </div>
+                        <p style="margin:5pt 0 1.5pt 0; font-size:12.5pt; line-height:1.3;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.noi_dung)}</p>
+                        ${buildOptionsTableHTML(q.phuong_an, letters)}
                     `).join('')}
                 `;
             }
@@ -1762,52 +2006,47 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             if (listP2.length > 0) {
                 const subIndexLabel = listP1.length > 0 ? 'II.' : 'I.';
                 p2HTML = `
-                    <p style="font-weight:bold; margin:10px 0 6px 0;">${subIndexLabel} Trắc nghiệm đúng sai (${meta.p2} điểm). <span style="font-weight:normal; font-style:italic;">Thí sinh trả lời từ câu 1 đến câu ${listP2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</span></p>
+                    <p style="font-weight:bold; font-size:12.5pt; margin:8pt 0 4pt 0; line-height:1.3;">${subIndexLabel} Trắc nghiệm đúng sai (${meta.p2} điểm). <span style="font-weight:normal; font-style:italic;">Thí sinh trả lời từ câu 1 đến câu ${listP2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</span></p>
                     ${listP2.map((q, idx) => `
-                        <div style="margin-bottom:10px;">
-                            <p style="margin:0;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.ngu_lieu)}</p>
-                            <div style="padding-left:15px; margin-top:4px;">
-                                ${(q.cac_y || []).map(item => `<p style="margin:2px 0;"><b>${item.ky_hieu})</b> ${formatMathAndLines(item.noi_dung)}</p>`).join('')}
-                            </div>
-                        </div>
+                        <p style="margin:5pt 0 1.5pt 0; font-size:12.5pt; line-height:1.3;"><b>Câu ${idx + 1}:</b> ${formatMathAndLines(q.ngu_lieu)}</p>
+                        ${(q.cac_y || []).map(item => `<p style="margin:1.5pt 0 1.5pt 12pt; font-size:12.5pt; line-height:1.3;"><b>${item.ky_hieu})</b> ${formatMathAndLines(item.noi_dung)}</p>`).join('')}
                     `).join('')}
                 `;
             }
 
             let p3HTML = listP3.map((q, idx) => `
-                <div style="margin-bottom:8px;">
-                    <p style="margin:0;"><b>Câu ${idx + 1} (${q.diem} điểm):</b> ${formatMathAndLines(q.noi_dung)}</p>
-                </div>
+                <p style="margin:5pt 0 2pt 0; font-size:12.5pt; line-height:1.3;"><b>Câu ${idx + 1} (${q.diem} điểm):</b> ${formatMathAndLines(q.noi_dung)}</p>
             `).join('');
 
             const mcTotal = Number(((meta.p1 || 0) + (meta.p2 || 0)).toFixed(2));
 
-            // PHẦN TỜ ĐỀ (đúng 100% bố cục FROM ĐỀ KIỂM TRA CUỐI KÌ.doc)
+            // TỜ ĐỀ (dùng bảng cố định 100%, không floating table, không display:grid -> Web = Word 1:1!)
             const paperHTML = `
-                <table class="no-border" style="border:none; border-collapse:collapse; width:100%; margin:0; font-size:11pt; line-height:1.3;">
-                    <tr style="border:none;">
-                        <td style="border:none; text-align:center; width:37%; vertical-align:top; padding:0;">
-                            <div data-field="governing">${governing}</div>
-                            <div style="font-weight:bold;" data-field="school">${school}</div>
-                            ${shortUnderlineTableHTML('46%')}
-                            <div style="font-weight:bold; margin-top:2px;">${examBadgeText}</div>
-                            <div style="font-style:italic; margin-top:16px;" data-field="pagesNote">(Đề có ${paddedPages} trang)</div>
+                <table class="layout-table" data-layout="header" border="0" width="100%" cellspacing="0" cellpadding="0" style="width:100%; border-collapse:collapse; border:none; mso-border-alt:none; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-overlap:never; margin:0; font-family:'Times New Roman', serif; font-size:11.5pt; line-height:1.25;">
+                    <colgroup><col style="width:38%"><col style="width:62%"></colgroup>
+                    <tr>
+                        <td width="38%" valign="top" style="width:38%; border:none; mso-border-alt:none; text-align:center; vertical-align:top; padding:0 4pt 0 0;">
+                            <p style="margin:0; text-align:center; font-size:11.5pt;" data-field="governing">${governing}</p>
+                            <p style="margin:0; font-weight:bold; text-align:center; font-size:11.5pt;" data-field="school">${school}</p>
+                            ${buildHeaderUnderlineHTML(27, 46)}
+                            <p style="margin:1pt 0 0 0; font-weight:bold; text-align:center; font-size:11.5pt;">${examBadgeText}</p>
+                            <p style="margin:14pt 0 0 0; font-style:italic; text-align:center; font-size:11.5pt;" data-field="pagesNote">(Đề có ${paddedPages} trang)</p>
                         </td>
-                        <td style="border:none; text-align:center; width:63%; vertical-align:top; padding:0;">
-                            <div style="font-weight:bold;" data-field="examTitle">${meta.examType} NĂM HỌC ${yearDisp}</div>
-                            <div style="font-weight:bold;" data-field="subjectLine">MÔN: ${meta.subject.toUpperCase()} - LỚP ${meta.grade}</div>
-                            <div style="font-style:italic;" data-field="durationLine">Thời gian làm bài: ${meta.duration} phút, không kể thời gian phát đề</div>
-                            <table class="no-border" style="width:100%; border:none; border-collapse:collapse; margin-top:4px;">
-                                <tr style="border:none;">
-                                    <td style="border:none; text-align:center; vertical-align:top; padding:2px 0 0 0; width:68%;" data-field="examDate">
+                        <td width="62%" valign="top" style="width:62%; border:none; mso-border-alt:none; text-align:center; vertical-align:top; padding:0 0 0 4pt;">
+                            <p style="margin:0; font-weight:bold; text-align:center; font-size:11.5pt;" data-field="examTitle">${meta.examType} NĂM HỌC ${yearDisp}</p>
+                            <p style="margin:0; font-weight:bold; text-align:center; font-size:11.5pt;" data-field="subjectLine">MÔN: ${meta.subject.toUpperCase()} - LỚP ${meta.grade}</p>
+                            <p style="margin:0; font-style:italic; text-align:center; font-size:11.5pt;" data-field="durationLine">Thời gian làm bài: ${meta.duration} phút, không kể thời gian phát đề</p>
+                            <table class="layout-table" data-layout="datecode" border="0" width="100%" cellspacing="0" cellpadding="0" style="width:100%; border-collapse:collapse; border:none; mso-border-alt:none; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-overlap:never; margin:5pt 0 0 0;">
+                                <colgroup><col style="width:71%"><col style="width:27%"><col style="width:2%"></colgroup>
+                                <tr>
+                                    <td width="71%" valign="middle" style="width:71%; border:none; mso-border-alt:none; text-align:center; vertical-align:middle; padding:2pt 6pt 0 0; font-size:11.5pt;" data-field="examDate">
                                         Ngày kiểm tra: ${dateDisp}
                                     </td>
-                                    <td style="border:none; text-align:right; vertical-align:top; padding:0; width:32%;">
-                                        <table class="code-box" align="right" style="border-collapse:collapse; border:1px solid #000; margin:0; width:auto;">
-                                            <tr>
-                                                <td data-field="codeBox" style="border:1px solid #000; padding:3px 12px; font-weight:bold; text-align:center; white-space:nowrap;">${maDeText}</td>
-                                            </tr>
-                                        </table>
+                                    <td width="27%" valign="middle" data-field="codeBox" style="width:27%; border:0.75pt solid #000; mso-border-alt:solid windowtext .75pt; text-align:center; vertical-align:middle; padding:3pt 4pt; font-weight:bold; white-space:nowrap; font-size:11.5pt;">
+                                        ${maDeText}
+                                    </td>
+                                    <td width="2%" style="width:2%; border:none; mso-border-alt:none; padding:0;">
+                                        <p style="margin:0; font-size:1pt; line-height:1pt; mso-line-height-rule:exactly;">&nbsp;</p>
                                     </td>
                                 </tr>
                             </table>
@@ -1815,35 +2054,32 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                     </tr>
                 </table>
 
-                <p style="margin:12px 0 6px 0; padding-left:18px; font-size:12pt;">Họ và tên:............................................................................ Số báo danh:........................</p>
-                <table class="no-border" style="width:100%; border:none; border-collapse:collapse; margin:0 0 12px 0;">
-                    <tr style="border:none;"><td style="border:none; border-top:1px solid #000; padding:0; height:1px; font-size:1pt; line-height:1pt;">&nbsp;</td></tr>
-                </table>
+                <p style="margin:10pt 0 8pt 0; padding:0 0 5pt 12pt; font-family:'Times New Roman', serif; font-size:12pt; border:none; border-bottom:0.75pt solid #000; mso-border-bottom-alt:solid windowtext .75pt;">Họ và tên:.............................................................................. Số báo danh:........................</p>
 
-                <p style="text-align:center; font-weight:bold; font-size:13.5pt; margin:10px 0 10px 0; text-transform:uppercase;">ĐỀ BÀI</p>
+                <p style="text-align:center; font-weight:bold; font-size:13.5pt; margin:8pt 0 8pt 0; text-transform:uppercase;">ĐỀ BÀI</p>
 
                 ${(listP1.length > 0 || listP2.length > 0) ? `
-                    <p style="font-weight:bold; font-size:13pt; margin:10px 0 6px 0; text-transform:uppercase;">A. PHẦN TRẮC NGHIỆM <span style="font-weight:normal; font-style:italic; text-transform:none;">(${mcTotal} điểm)</span></p>
+                    <p style="font-weight:bold; font-size:13pt; margin:6pt 0 4pt 0; text-transform:uppercase;">A. PHẦN TRẮC NGHIỆM <span style="font-weight:normal; font-style:italic; text-transform:none;">(${mcTotal} điểm)</span></p>
                     ${p1HTML}
                     ${p2HTML}
                 ` : ''}
 
                 ${listP3.length > 0 ? `
-                    <p style="font-weight:bold; font-size:13pt; margin:14px 0 8px 0; text-transform:uppercase;">B. PHẦN TỰ LUẬN <span style="font-weight:normal; font-style:italic; text-transform:none;">(${meta.p3} điểm)</span></p>
+                    <p style="font-weight:bold; font-size:13pt; margin:10pt 0 4pt 0; text-transform:uppercase;">B. PHẦN TỰ LUẬN <span style="font-weight:normal; font-style:italic; text-transform:none;">(${meta.p3} điểm)</span></p>
                     ${p3HTML}
                 ` : ''}
 
-                <p style="text-align:center; font-weight:bold; margin:16px 0 4px 0;">--------- HẾT---------</p>
-                <p style="text-align:center; font-weight:bold; font-style:italic; margin:0 0 14px 0;">Thí sinh không được sử dụng tài liệu, giám thị không giải thích gì thêm.</p>
+                <p style="text-align:center; font-weight:bold; margin:14pt 0 3pt 0;">--------- HẾT---------</p>
+                <p style="text-align:center; font-weight:bold; font-style:italic; margin:0 0 10pt 0;">Thí sinh không được sử dụng tài liệu, giám thị không giải thích gì thêm.</p>
 
-                <div class="web-only-footer" data-strip-word="true" style="text-align:right; font-size:11.5pt; margin-top:26px; padding-top:8px; border-top:1px dashed #cbd5e1; color:#111;">
+                <div class="web-only-footer" data-strip-word="true" style="text-align:right; font-size:11.5pt; margin-top:22px; padding-top:8px; border-top:1px dashed #cbd5e1; color:#111;">
                     Trang 1/${pageCount} ${maDeText}
                 </div>
             `;
 
-            // PHẦN HƯỚNG DẪN CHẤM (tách riêng Section Word để không bị dính Footer học sinh)
+            // HƯỚNG DẪN CHẤM (tách riêng Section Word)
             let ansP1Cells = listP1.map((_, idx) => `<th>Câu ${idx + 1}</th>`).join('');
-            let ansP1Vals = listP1.map(q => `<td style="text-align:center; font-weight:bold;">${letters[q.dap_an_index]}</td>`).join('');
+            let ansP1Vals = listP1.map(q => `<td style="text-align:center; font-weight:bold;">${letters[q.dap_an_index] || 'A'}</td>`).join('');
 
             let ansP2Rows = listP2.map((q, idx) => `
                 <tr>
@@ -1855,41 +2091,41 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             let ansP3Rows = listP3.map((q, idx) => `
                 <tr>
                     <td style="text-align:center; font-weight:bold;">Câu ${idx + 1}</td>
-                    <td style="line-height:1.45; text-align:left;">${formatMathAndLines(q.huong_dan_cham)}</td>
+                    <td style="line-height:1.35; text-align:left;">${formatMathAndLines(q.huong_dan_cham)}</td>
                     <td style="text-align:center; font-weight:bold;">${q.diem} đ</td>
                 </tr>
             `).join('');
 
             const answerHTML = `
-                <div style="text-align:center; font-weight:bold; margin-bottom:10px;">
-                    <p style="margin:0; font-weight:normal;" data-field="governing">${governing}</p>
-                    <p style="margin:0;" data-field="school">${school}</p>
-                    ${shortUnderlineTableHTML('24%')}
-                    <p style="font-size:13.5pt; margin:6px 0 2px 0;">HƯỚNG DẪN CHẤM VÀ BIỂU ĐIỂM - ${examBadgeText} (${maDeText})</p>
-                    <p style="margin:0; font-weight:normal; font-style:italic;">Môn: ${meta.subject} - Lớp ${meta.grade} | ${meta.examType} | Năm học ${yearDisp}</p>
+                <div style="text-align:center; margin-bottom:10pt;">
+                    <p style="margin:0; text-align:center;" data-field="governing">${governing}</p>
+                    <p style="margin:0; font-weight:bold; text-align:center;" data-field="school">${school}</p>
+                    ${buildHeaderUnderlineHTML(38, 24)}
+                    <p style="font-size:13.5pt; font-weight:bold; margin:6pt 0 2pt 0; text-align:center;">HƯỚNG DẪN CHẤM VÀ BIỂU ĐIỂM - ${examBadgeText} (${maDeText})</p>
+                    <p style="margin:0; font-style:italic; text-align:center;">Môn: ${meta.subject} - Lớp ${meta.grade} | ${meta.examType} | Năm học ${yearDisp}</p>
                 </div>
 
-                <p style="font-weight:bold; margin:8px 0 4px 0;">A. PHẦN TRẮC NGHIỆM (${mcTotal} điểm)</p>
+                <p style="font-weight:bold; margin:8pt 0 4pt 0;">A. PHẦN TRẮC NGHIỆM (${mcTotal} điểm)</p>
                 ${listP1.length > 0 ? `
-                    <p style="font-weight:bold; margin:6px 0;">I. Nhiều phương án lựa chọn (${meta.p1} điểm - Mỗi câu đúng 0,25 điểm):</p>
-                    <table>
+                    <p style="font-weight:bold; margin:5pt 0 3pt 0;">I. Nhiều phương án lựa chọn (${meta.p1} điểm - Mỗi câu đúng 0,25 điểm):</p>
+                    <table class="data-table">
                         <tr>${ansP1Cells}</tr>
                         <tr>${ansP1Vals}</tr>
                     </table>
                 ` : ''}
 
                 ${listP2.length > 0 ? `
-                    <p style="font-weight:bold; margin:6px 0;">II. Trắc nghiệm Đúng/Sai (${meta.p2} điểm):</p>
-                    <p style="font-size:11pt; font-style:italic; margin:2px 0;">* Quy tắc tính điểm theo CV 7991: Đúng 1 ý được 0,10đ; đúng 2 ý được 0,25đ; đúng 3 ý được 0,50đ; đúng cả 4 ý được 1,00đ.</p>
-                    <table>
+                    <p style="font-weight:bold; margin:6pt 0 2pt 0;">II. Trắc nghiệm Đúng/Sai (${meta.p2} điểm):</p>
+                    <p style="font-size:11pt; font-style:italic; margin:0 0 3pt 0;">* Quy tắc tính điểm theo CV 7991: Đúng 1 ý được 0,10đ; đúng 2 ý được 0,25đ; đúng 3 ý được 0,50đ; đúng cả 4 ý được 1,00đ.</p>
+                    <table class="data-table">
                         <thead><tr><th>Câu</th><th>Ý a)</th><th>Ý b)</th><th>Ý c)</th><th>Ý d)</th></tr></thead>
                         <tbody>${ansP2Rows}</tbody>
                     </table>
                 ` : ''}
 
                 ${listP3.length > 0 ? `
-                    <p style="font-weight:bold; margin:10px 0 4px 0;">B. PHẦN TỰ LUẬN (${meta.p3} điểm)</p>
-                    <table>
+                    <p style="font-weight:bold; margin:8pt 0 3pt 0;">B. PHẦN TỰ LUẬN (${meta.p3} điểm)</p>
+                    <table class="data-table">
                         <thead><tr><th style="width:12%;">Câu</th><th>Nội dung yêu cầu</th><th style="width:15%;">Điểm</th></tr></thead>
                         <tbody>${ansP3Rows}</tbody>
                     </table>
@@ -1983,7 +2219,8 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                         </button>
                     </div>
                 </div>
-            `}).join('');
+            `;
+            }).join('');
         }
 
         function loadExamFromBank(id) {
@@ -1997,16 +2234,15 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
 
             const baseCode = formatExamCode(found.data.meta?.baseExamCode || '001', 0);
             if (found.editedHTML && found.editedHTML.examAnswer !== undefined) {
-                document.getElementById('content-matrix').innerHTML = found.editedHTML.matrix;
-                document.getElementById('content-spec').innerHTML = found.editedHTML.spec;
-                document.getElementById('content-exam-paper').innerHTML = found.editedHTML.exam;
+                document.getElementById('content-matrix').innerHTML = upgradeHTMLString(found.editedHTML.matrix);
+                document.getElementById('content-spec').innerHTML = upgradeHTMLString(found.editedHTML.spec);
+                document.getElementById('content-exam-paper').innerHTML = upgradeHTMLString(found.editedHTML.exam);
                 document.getElementById('content-exam-paper').setAttribute('data-made', `Mã đề ${baseCode}`);
-                document.getElementById('content-exam-answer').innerHTML = found.editedHTML.examAnswer;
-                document.getElementById('content-backup-paper').innerHTML = found.editedHTML.backup;
+                document.getElementById('content-exam-answer').innerHTML = upgradeHTMLString(found.editedHTML.examAnswer);
+                document.getElementById('content-backup-paper').innerHTML = upgradeHTMLString(found.editedHTML.backup);
                 document.getElementById('content-backup-paper').setAttribute('data-made', `Mã đề ${baseCode}`);
-                document.getElementById('content-backup-answer').innerHTML = found.editedHTML.backupAnswer || '';
+                document.getElementById('content-backup-answer').innerHTML = upgradeHTMLString(found.editedHTML.backupAnswer || '');
             } else {
-                // Tương thích ngược với file .json phiên bản cũ -> render lại theo form trường mới
                 renderAllTabs();
             }
 
@@ -2017,7 +2253,9 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                 document.getElementById('outlineModeWrapper').classList.remove('hidden');
                 document.getElementById('btnExportOutline').disabled = false;
                 document.getElementById('btnOutlineLabel').innerText = "Tạo lại Đề cương mới";
-                document.getElementById('outlinePreviewArea').innerHTML = found.editedHTML?.outline || buildOutlineHTML(found.data.de_cuong, false);
+                document.getElementById('outlinePreviewArea').innerHTML = found.editedHTML?.outline
+                    ? upgradeHTMLString(found.editedHTML.outline)
+                    : buildOutlineHTML(found.data.de_cuong, false);
             } else {
                 resetOutlineUI();
             }
@@ -2053,7 +2291,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `SaoLuu_KhoDe_7991_${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `SaoLuu_KhoDe_7991_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
         }
 
@@ -2105,7 +2343,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
 
         function generateShuffledVersions() {
             if (!currentExamData) return;
-            const count = parseInt(document.getElementById('numVersions').value);
+            const count = parseInt(document.getElementById('numVersions').value, 10);
             const sourceType = document.getElementById('shuffleSource').value;
             const sourceExam = sourceType === 'backup' ? currentExamData.de_du_phong : currentExamData.de_chinh_thuc;
             const examBadge = sourceType === 'backup' ? 'ĐỀ DỰ PHÒNG' : 'ĐỀ CHÍNH THỨC';
@@ -2116,11 +2354,11 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
 
             for (let v = 0; v < count; v++) {
                 const maDeText = `Mã đề ${formatExamCode(baseCodeStr, v)}`;
-                
+
                 const p1Shuffled = shuffleArray(sourceExam.phan_1).map(q => {
                     const correctText = q.phuong_an[q.dap_an_index] || '';
-                    const cleanOptions = (q.phuong_an || []).map(opt => opt.replace(/^[A-D]\.\s*/, ''));
-                    const cleanCorrect = correctText.replace(/^[A-D]\.\s*/, '');
+                    const cleanOptions = (q.phuong_an || []).map(opt => String(opt || '').replace(/^[A-D][\.\)]\s*/i, ''));
+                    const cleanCorrect = String(correctText || '').replace(/^[A-D][\.\)]\s*/i, '');
                     const newOptions = shuffleArray(cleanOptions);
                     const newIndex = newOptions.indexOf(cleanCorrect);
                     return { ...q, phuong_an: newOptions, dap_an_index: newIndex >= 0 ? newIndex : 0 };
@@ -2150,12 +2388,51 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
         }
 
         // ==================== CHUYỂN ĐỔI CÔNG THỨC OMML & XUẤT WORD MULTI-SECTION ====================
-        function prepareHTMLForWord(rawHTML) {
+        function prepareHTMLForWord(rawHTML, contentWidthCm = 18.0) {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = rawHTML;
 
-            // Xóa phần giả lập footer web (vì Word dùng real Word Footer mso-element:footer)
+            // Xóa phần giả lập footer web (Word dùng real Word Footer mso-element:footer)
             tempDiv.querySelectorAll('.web-only-footer').forEach(el => el.remove());
+
+            // Chuẩn hóa lại bất kỳ HTML cũ nào (display:grid, code-box, no-border...) trước khi xuất Word
+            upgradeLegacyOptionsAndTables(tempDiv);
+
+            // Đóng khung kích thước pt cứng cho bảng đáp án 2 cột và bảng tiêu đề (giúp mọi bản Word hiển thị 1:1 Web)
+            const totalPt = Math.round(contentWidthCm * 28.3465); // 18.0cm -> ~510pt
+
+            tempDiv.querySelectorAll('table.opts-table').forEach(tbl => {
+                normalizeFixedTableForWord(tbl, totalPt, [0.5, 0.5], true);
+            });
+
+            tempDiv.querySelectorAll('table.layout-table').forEach(tbl => {
+                const layoutKind = tbl.getAttribute('data-layout');
+                if (layoutKind === 'header') {
+                    normalizeFixedTableForWord(tbl, totalPt, [0.38, 0.62], true);
+                } else if (layoutKind === 'datecode') {
+                    const rightPt = Math.round(totalPt * 0.62) - 6;
+                    normalizeFixedTableForWord(tbl, rightPt, [0.71, 0.27, 0.02], true);
+                } else {
+                    const firstRow = tbl.rows && tbl.rows[0];
+                    if (firstRow && firstRow.cells.length === 3) {
+                        const ratios = Array.from(firstRow.cells).map(td => {
+                            const wStr = td.style.width || td.getAttribute('width') || '';
+                            const m = String(wStr).match(/([\d.]+)%/);
+                            return m ? parseFloat(m[1]) / 100 : (1 / 3);
+                        });
+                        const parentTd = tbl.parentElement && tbl.parentElement.closest('td');
+                        let hostPt = totalPt;
+                        if (parentTd) {
+                            const pw = parentTd.style.width || parentTd.getAttribute('width') || '';
+                            const pm = String(pw).match(/([\d.]+)pt/);
+                            const pp = String(pw).match(/([\d.]+)%/);
+                            if (pm) hostPt = parseFloat(pm[1]) - 6;
+                            else if (pp) hostPt = totalPt * (parseFloat(pp[1]) / 100) - 6;
+                        }
+                        normalizeFixedTableForWord(tbl, hostPt, ratios, true);
+                    }
+                }
+            });
 
             const ommlMap = {};
             let counter = 0;
@@ -2232,7 +2509,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
         }
 
         function buildExamWordFooterXML(maDeText) {
-            const pageCount = parseInt(currentExamData?.meta?.examPageCount) || 2;
+            const pageCount = parseInt(currentExamData?.meta?.examPageCount, 10) || 2;
             return `Trang <span style="mso-field-code:' PAGE '">1</span>/<span style="mso-field-code:' SECTIONPAGES '">${pageCount}</span> ${maDeText}`;
         }
 
@@ -2243,8 +2520,13 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
 
             sections.forEach((sec, idx) => {
                 const secNum = idx + 1;
-                const processed = prepareHTMLForWord(sec.html);
-                const margin = sec.margin || '1.6cm 1.5cm 1.8cm 2cm';
+                const margin = sec.margin || '1.5cm 1.5cm 1.8cm 1.5cm';
+                const parts = margin.trim().split(/\s+/);
+                const rightCm = parseFloat(parts[1]) || 1.5;
+                const leftCm = parseFloat(parts[3] ?? parts[1]) || 1.5;
+                const contentWidthCm = Math.max(10, 21.0 - rightCm - leftCm);
+
+                const processed = prepareHTMLForWord(sec.html, contentWidthCm);
 
                 if (sec.footerText) {
                     const ftrId = `ftr_${secNum}`;
@@ -2252,6 +2534,7 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
                         @page WordSection${secNum} {
                             size: 21cm 29.7cm;
                             margin: ${margin};
+                            mso-header-margin: 1cm;
                             mso-footer-margin: 1cm;
                             mso-footer: ${ftrId};
                             mso-page-number-start: 1;
@@ -2291,17 +2574,21 @@ Trả về JSON theo đúng cấu trúc sau (không bọc trong markdown \`\`\`j
  <w:WordDocument>
   <w:View>Print</w:View>
   <w:Zoom>100</w:Zoom>
+  <w:DoNotOptimizeForBrowser/>
  </w:WordDocument>
 </xml><![endif]-->
 <style>
     ${stylePages}
-    body { font-family: "Times New Roman", serif; font-size: 13pt; line-height: 1.35; color: #000; }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11.5pt; }
-    th, td { border: 1px solid #000; padding: 4px 6px; vertical-align: middle; }
-    th { background-color: #f2f2f2; font-weight: bold; text-align: center; }
-    table.no-border, table.no-border tr, table.no-border td { border: none !important; padding: 0 !important; background: transparent !important; margin: 0 !important; }
-    table.code-box { width: auto !important; border-collapse: collapse !important; border: 1px solid #000 !important; margin: 0 !important; }
-    table.code-box td { border: 1px solid #000 !important; padding: 3px 12px !important; text-align: center !important; font-weight: bold !important; white-space: nowrap !important; }
+    body { font-family: "Times New Roman", serif; font-size: 12.5pt; line-height: 1.3; color: #000; margin: 0; padding: 0; }
+    p { margin: 0; font-family: "Times New Roman", serif; }
+    table { border-collapse: collapse; }
+    table.data-table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 11pt; }
+    table.data-table th, table.data-table td { border: 0.75pt solid #000; mso-border-alt: solid windowtext .75pt; padding: 3pt 5pt; vertical-align: middle; }
+    table.data-table th { background-color: #f2f2f2; font-weight: bold; text-align: center; }
+    table.layout-table { width: 100%; border-collapse: collapse; border: none; mso-border-alt: none; mso-table-lspace: 0pt; mso-table-rspace: 0pt; mso-table-layout-alt: fixed; mso-table-overlap: never; }
+    table.layout-table td { border: none; mso-border-alt: none; }
+    table.opts-table { width: 100%; border-collapse: collapse; border: none; mso-border-alt: none; table-layout: fixed; mso-table-layout-alt: fixed; mso-table-lspace: 0pt; mso-table-rspace: 0pt; mso-table-overlap: never; }
+    table.opts-table td { border: none; mso-border-alt: none; vertical-align: top; font-family: "Times New Roman", serif; font-size: 12.5pt; line-height: 1.3; mso-line-height-rule: at-least; }
     p.MsoFooter { margin: 0; font-size: 12pt; font-family: "Times New Roman", serif; }
 </style>
 </head>
@@ -2330,10 +2617,10 @@ ${footerDefinitions}
             const maDeText = paperEl.getAttribute('data-made') || `Mã đề ${formatExamCode(currentExamData.meta.baseExamCode || '001', 0)}`;
 
             const sections = [
-                { html: paperEl.innerHTML, footerText: buildExamWordFooterXML(maDeText), margin: '1.5cm 1.5cm 1.8cm 1.8cm' }
+                { html: paperEl.innerHTML, footerText: buildExamWordFooterXML(maDeText), margin: '1.5cm 1.5cm 1.8cm 1.5cm' }
             ];
             if (answerEl.innerHTML.trim()) {
-                sections.push({ html: answerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 2cm' });
+                sections.push({ html: answerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 1.5cm' });
             }
             const prefix = isBackup ? 'DeDuPhong' : 'DeChinhThuc';
             const fileName = `${prefix}_${currentExamData.meta.subject}_Lop${currentExamData.meta.grade}_${maDeText.replace(/\s+/g, '')}.doc`;
@@ -2350,16 +2637,16 @@ ${footerDefinitions}
             const backupCode = backupPaperEl.getAttribute('data-made') || `Mã đề ${formatExamCode(currentExamData.meta.baseExamCode || '001', 0)}`;
 
             const sections = [
-                { html: document.getElementById('content-matrix').innerHTML, margin: '1.8cm 1.5cm 1.8cm 2cm' },
-                { html: document.getElementById('content-spec').innerHTML, margin: '1.8cm 1.5cm 1.8cm 2cm' },
-                { html: mainPaperEl.innerHTML, footerText: buildExamWordFooterXML(mainCode), margin: '1.5cm 1.5cm 1.8cm 1.8cm' }
+                { html: document.getElementById('content-matrix').innerHTML, margin: '1.5cm 1.5cm 1.8cm 1.5cm' },
+                { html: document.getElementById('content-spec').innerHTML, margin: '1.5cm 1.5cm 1.8cm 1.5cm' },
+                { html: mainPaperEl.innerHTML, footerText: buildExamWordFooterXML(mainCode), margin: '1.5cm 1.5cm 1.8cm 1.5cm' }
             ];
             if (mainAnswerEl.innerHTML.trim()) {
-                sections.push({ html: mainAnswerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 2cm' });
+                sections.push({ html: mainAnswerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 1.5cm' });
             }
-            sections.push({ html: backupPaperEl.innerHTML, footerText: buildExamWordFooterXML(backupCode), margin: '1.5cm 1.5cm 1.8cm 1.8cm' });
+            sections.push({ html: backupPaperEl.innerHTML, footerText: buildExamWordFooterXML(backupCode), margin: '1.5cm 1.5cm 1.8cm 1.5cm' });
             if (backupAnswerEl.innerHTML.trim()) {
-                sections.push({ html: backupAnswerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 2cm' });
+                sections.push({ html: backupAnswerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 1.5cm' });
             }
 
             const fileName = `HoSoKiemTra_7991_${currentExamData.meta.subject}_Lop${currentExamData.meta.grade}.doc`;
@@ -2375,10 +2662,10 @@ ${footerDefinitions}
                 const paperEl = blk.querySelector('.shuffled-paper');
                 const answerEl = blk.querySelector('.shuffled-answer');
                 if (paperEl) {
-                    sections.push({ html: paperEl.innerHTML, footerText: buildExamWordFooterXML(maDeText), margin: '1.5cm 1.5cm 1.8cm 1.8cm' });
+                    sections.push({ html: paperEl.innerHTML, footerText: buildExamWordFooterXML(maDeText), margin: '1.5cm 1.5cm 1.8cm 1.5cm' });
                 }
                 if (answerEl && answerEl.innerHTML.trim()) {
-                    sections.push({ html: answerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 2cm' });
+                    sections.push({ html: answerEl.innerHTML, margin: '1.8cm 1.5cm 1.8cm 1.5cm' });
                 }
             });
             const fileName = `CacMaDeTron_${currentExamData.meta.subject}_Lop${currentExamData.meta.grade}.doc`;
